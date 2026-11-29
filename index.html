@@ -2,6 +2,8 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
+<meta name="author" content="蜜蜂老師">
+<meta name="copyright" content="© 2026 蜜蜂老師 規劃設計">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>微光之都：未來的回聲</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,6 +218,10 @@ button:disabled{cursor:not-allowed;opacity:.45}
 #tutCheer i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:tutFall linear forwards}
 @keyframes tutFall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
 
+/* ---------- 版權宣告 ---------- */
+.copy-note{margin-top:14px;text-align:center;font-size:12px;letter-spacing:.08em;color:rgba(214,239,231,.7)}
+#copyright{position:fixed;right:10px;bottom:4px;z-index:5;font-size:10.5px;letter-spacing:.06em;color:rgba(236,255,247,.85);background:rgba(8,24,30,.35);padding:2px 8px;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+@media (max-width:640px){#copyright{top:132px;bottom:auto;right:12px;font-size:9.5px}}
 /* ---------- 環島富翁 ---------- */
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
@@ -303,6 +309,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
 
 <div id="app">
+  <div id="copyright" aria-label="版權宣告">© 2026 蜜蜂老師 規劃設計</div>
   <div id="scene" aria-label="3D 浮島城市場景"></div>
   <div id="labels"></div>
 
@@ -395,6 +402,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
         <button class="btn ghost" id="btnStartRules">📜 先看規則</button>
         <button class="btn warm" id="btnStart">✨ 開始執政</button>
       </div>
+      <div class="copy-note">© 2026 蜜蜂老師 規劃設計</div>
     </div>
   </div>
 
@@ -459,6 +467,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
         <li>拖曳旋轉視角、滾輪或雙指縮放、「🎥 重設視角」回到預設；左側可切換四種日夜光影與暴風雨。</li>
       </ul>
       <div class="row-btns"><button class="btn warm" data-close="rulesModal">了解，回到城市</button></div>
+      <div class="copy-note">© 2026 蜜蜂老師 規劃設計</div>
     </div>
   </div>
 
