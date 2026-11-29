@@ -414,6 +414,27 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .gate-mode .tag{align-self:flex-start;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(98,220,255,.16);color:#bfefff}
 .gate-mode.hot{border-color:rgba(255,207,110,.6);background:linear-gradient(135deg,rgba(255,207,110,.14),rgba(98,230,164,.06))}
 @media (max-width:640px){.gate{padding:16px 14px 12px}.gate-char{grid-template-columns:1fr}.gate-stage canvas{min-height:240px;max-height:260px}.gate-steps{font-size:12px;gap:5px}.gate-steps b{width:16px}.gate-chars button{font-size:10.5px}}
+
+/* 多人大廳 */
+.mp-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mp-join{cursor:default}.mp-join:hover{transform:none}
+.mp-join-row{display:flex;gap:8px;margin-top:4px}.mp-join-row .gate-input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.3em;font-family:ui-monospace,Menlo,monospace;text-align:center;padding:10px}
+.mp-status{min-height:18px;margin-top:10px;font-size:13px;color:#cfeee4}.mp-status.bad{color:#ff9aa6}
+.mp-code{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,207,110,.14),rgba(98,220,255,.08));border:1px solid rgba(255,207,110,.45)}
+.mp-code span{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.12em}
+.mp-code b{font-family:ui-monospace,Menlo,monospace;font-size:30px;letter-spacing:.28em;color:#ffe19a;flex:1}
+.mp-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.mp-slot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-width:0}
+.mp-slot .av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(0,0,0,.25)}
+.mp-slot .nm{min-width:0;max-width:100%}.mp-slot b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp-slot small{display:block;color:var(--muted);font-size:11px}
+.mp-slot.on{border-color:rgba(98,230,164,.5);background:rgba(98,230,164,.08)}.mp-slot.me{border-color:var(--sun);background:rgba(255,207,110,.12)}
+.mp-slot.ai{border-style:dashed;opacity:.85}.mp-slot.empty{border-style:dashed;opacity:.5}.mp-slot.empty .av{font-size:20px;color:var(--muted)}
+.mp-ai{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.mp-ai b{min-width:18px;text-align:center}.mp-ai small{color:var(--muted);margin-left:auto}
+em.you{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-radius:6px;background:var(--sun);color:#1a1200;vertical-align:1px;margin-left:3px}
+#bClock{margin-top:6px;font-size:12.5px;font-weight:800;color:#bfefff}#bClock.warn,#tcClock.warn{color:#ff9aa6}
+#tcClock{position:absolute;right:12px;top:10px;font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.35);color:#fff}
+.tc-head{position:relative}
+@media (max-width:640px){.mp-choice{grid-template-columns:1fr}.mp-slots{grid-template-columns:1fr}.mp-slot{flex-direction:row;text-align:left;padding:8px 10px}.mp-slot .av{width:36px;height:36px;font-size:20px}.mp-code b{font-size:24px}}
 #app.gate-on #top,#app.gate-on #metrics,#app.gate-on #dock,#app.gate-on #hint,#app.gate-on #storyPill,#app.gate-on #labels{visibility:hidden}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
@@ -634,6 +655,29 @@ button:disabled{cursor:not-allowed;opacity:.45}
           <button class="btn ghost" id="gateRules">📜 遊戲規則</button>
         </div>
       </section>
+      <section class="gate-pane" data-p="4" hidden>
+        <div class="eyebrow">MULTIPLAYER · UP TO 5 PLAYERS</div>
+        <h2 class="gate-h">👥 多人共玩・環島富翁</h2>
+        <div id="mpPick">
+          <p class="gate-lead" style="margin-top:0">開一個房間，把代碼傳給朋友，<b>最多 5 人同時連線</b>（包含你）。人數不夠時可以用 AI 補位，房主按下開始就一起擲骰。</p>
+          <div class="mp-choice">
+            <button class="gate-mode hot" id="mpCreate"><span class="mi">🏠</span><b>建立房間</b><small>你當房主，拿到 5 碼代碼後分享給朋友，人到齊就能開始。</small><span class="tag">房主</span></button>
+            <div class="gate-mode mp-join"><span class="mi">🔑</span><b>加入房間</b><small>輸入朋友給你的 5 碼代碼。</small>
+              <div class="mp-join-row"><input id="mpCode" class="gate-input" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7Q2M"><button class="btn warm" id="mpJoin">加入</button></div></div>
+          </div>
+          <p class="gate-note mp-status" id="mpPickStatus"></p>
+        </div>
+        <div id="mpRoom" hidden>
+          <div class="mp-code"><span>房間代碼</span><b id="mpCodeShow">-----</b><button class="btn ghost sm" id="mpCopy">📋 複製邀請連結</button></div>
+          <div class="mp-slots" id="mpSlots"></div>
+          <div class="mp-ai" id="mpAi"></div>
+          <p class="gate-note mp-status" id="mpStatus"></p>
+        </div>
+        <div class="row-btns gate-btns">
+          <button class="btn ghost" id="mpBack">← 返回</button>
+          <button class="btn warm" id="mpStart" hidden>🎲 開始對局</button>
+        </div>
+      </section>
       <div class="copy-note">© 2026 蜜蜂老師 規劃設計</div>
     </div>
   </div>
@@ -831,7 +875,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   <div id="boardHud" hidden>
     <div class="glass bh-top" id="bTop"><span class="bt">🎲 環島富翁</span><span id="bTimer">10:00</span><button class="btn ghost sm" id="bSpeed">▶ 1×</button><button class="btn ghost sm" id="bQuit">離開對局</button></div>
     <div class="glass bh-players" id="bPlayers"></div>
-    <div class="glass bh-act"><div id="bMsg"></div><div id="bBtns"></div></div>
+    <div class="glass bh-act"><div id="bMsg"></div><div id="bBtns"></div><div id="bClock" hidden></div></div>
     <div id="bDice" hidden><span>⚀</span><span>⚀</span></div>
   </div>
   <div class="modal" id="boardModal" role="dialog" aria-modal="true">
@@ -862,7 +906,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   <!-- 富翁：落地資訊視窗 -->
   <div class="modal" id="tileModal" role="dialog" aria-modal="true">
     <div class="mbox glass tc">
-      <div class="tc-head" id="tcHead"><div class="tc-eb" id="tcEyebrow"></div><div class="tc-title" id="tcTitle"></div><div class="tc-sub" id="tcSub"></div></div>
+      <div class="tc-head" id="tcHead"><span id="tcClock" hidden></span><div class="tc-eb" id="tcEyebrow"></div><div class="tc-title" id="tcTitle"></div><div class="tc-sub" id="tcSub"></div></div>
       <div class="tc-body" id="tcBody"></div>
       <div class="tc-btns" id="tcBtns"></div>
     </div>
@@ -2909,7 +2953,8 @@ const PERS = {
   bal: { name:'平衡', icon:'⚖️', desc:'看情況出手，願意談條件', buyKeep:150, buyP:.88, upKeep:250, upP:.7, sellMul:1.35, buyout:.45, bid:1.05, keep:120, propose:.15, redeem:900 },
   agg: { name:'激進', icon:'🔥', desc:'見地就買、狂蓋房子，缺錢就抵押', buyKeep:0, buyP:1, upKeep:40, upP:.95, sellMul:1.2, buyout:.6, bid:1.2, keep:0, propose:.3, redeem:1500 }
 };
-const PCOL = ['#ffcf6e','#62dcff','#ff8fa3'], PHEX = [0xffcf6e,0x62dcff,0xff8fa3];
+const PCOL = ['#ffcf6e','#62dcff','#ff8fa3','#62e6a4','#c9a6ff'], PHEX = [0xffcf6e,0x62dcff,0xff8fa3,0x62e6a4,0xc9a6ff];
+const MP_MAX = 5, MP_DEC = 30;
 const DICE = ['⚀','⚁','⚂','⚃','⚄','⚅'];
 const CHANCE = [
   { t:'伊甸發放市民紅利', good:true, run:p=>money(p,200) },
@@ -2975,11 +3020,13 @@ const Board = {
   renderChars(){
     $('#charGrid').innerHTML = CIT_ORDER.map(k=>`<button class="char-card ${k===this.choice?'on':''}" data-char="${k}"><span class="ci">${CIT[k].icon}</span><b>${CIT[k].name}</b><small>${PERK[k]}</small></button>`).join('');
   },
-  start(type){
+  start(type, spec){
     closeModal('boardModal'); closeModal('boardEnd');
     if (Story.cur && !Story.collapsed) Story.collapse(true);
     this.cleanup();
     this.active = true; this.time = BOARD_SEC; this.turn = 0; this.log = []; this.finishing = false; this.mv = null; this.wait = 0; this.after = null;
+    this.mp = spec ? spec.mp : null; this.meIdx = spec ? spec.me : 0; this.pend = null; this.seq = 0; this.gClock = 0; this._clk = ''; this.quitArm = 0; $('#bQuit').textContent = this.mp === 'guest' ? '離開房間' : '離開對局';
+    $('#bSpeed').hidden = this.mp === 'guest'; if (this.mp !== 'guest'){ try { const v = +localStorage.getItem('lumina_board_spd'); this.spd = v >= 0 && v < 4 ? v : 0; } catch(e){} }
     document.getElementById('app').classList.add('board-on'); $('#boardHud').hidden = false;
     citizens.forEach(c=>c.root.visible = false); selRing.visible = false; selCitizen = null; ctrl.track = null; ctrl.auto = false; syncAutoBtn();
     // 棋盤
@@ -3009,29 +3056,109 @@ const Board = {
     // 玩家
     const others = CIT_ORDER.filter(k=>k!==type).sort(()=>Math.random()-.5).slice(0,2), pers = Object.keys(PERS).sort(()=>Math.random()-.5);
     this.usedMort = false; this.wipe = false;
-    this.players = [type, ...others].map((t,idx)=>{
+    const ROLE = { arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' };
+    const defs = spec ? spec.players : [type, ...others].map((t,idx)=>({ type:t, human: idx===0, name:(idx===0 ? ((S && S.leaderName) || '你') + '・' : 'AI・') + ROLE[t], pers: idx ? pers[idx-1] : null }));
+    this.nP = defs.length;
+    this.players = defs.map((d,idx)=>{ const t = d.type;
       const P0 = makeCitizen(t); P0.root.scale.setScalar(1.45); this.group.add(P0.root);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,8,32), new THREE.MeshBasicMaterial({ color:PHEX[idx], transparent:true, opacity:.95, blending:THREE.AdditiveBlending, depthWrite:false })); ring.rotation.x = Math.PI/2; ring.position.y = .06; P0.root.add(ring);
-      const p = { idx, type:t, human: idx===0, name: (idx===0 ? ((S && S.leaderName) || '你') + '・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6), pers: idx ? pers[idx-1] : null };
+      const p = { idx, type:t, human:!!d.human, peer:d.peer || null, name:d.name, money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6), pers:d.pers || null };
       this.place(p, 0); return p;
     });
-    this.orbs = []; for (let k=0;k<8;k++) this.spawnOrb();
+    this.orbs = []; if (this.mp !== 'guest') for (let k=0;k<8;k++) this.spawnOrb();
     let bSeen = false; try { bSeen = localStorage.getItem('lumina_board_tut') === '1'; } catch(e){}
-    if (!bSeen) setTimeout(()=>{ if (!this.active) return; try { localStorage.setItem('lumina_board_tut','1'); } catch(e){}
+    if (!bSeen && !this.mp) setTimeout(()=>{ if (!this.active) return; try { localStorage.setItem('lumina_board_tut','1'); } catch(e){}
       this.card({ col:'#ffd27a', eyebrow:'🎓 第一次玩環島富翁', icon:'🎲', title:'玩法小教室', sub:'三個重點，十秒看完',
         html:`<div class="tc-row"><span>① 擲骰前進</span><b>內環 → 中環 → 外環 → 列車回起點</b></div><div class="tc-row"><span>② 每停一格</span><b>跳出視窗，由你決定動作</b></div><div class="tc-row"><span>③ 光球</span><b>🍀 機會／🔮 命運，做完決定後翻牌</b></div><p class="tc-tip">10 分鐘後總資產最高的人獲勝，富翁積分可以換成城市的資金或建材。視窗開著時倒數會暫停。</p>`,
         actions:[{ label:'🎲 開始對局！', cls:'warm', fn:()=>{ if (this.cur() && this.cur().human && this.phase==='roll') this.rollBtns(); } }] }); }, 600);
-    const ai = this.players.slice(1).map(p=>`${p.name}${PERS[p.pers].icon}${PERS[p.pers].name}`).join('、');
-    Sfx.choice(); this.say(`🤖 對手個性：${ai}。`); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。棋盤共三圈 ${BN} 格：繞完內環走橋到中環、外環，再搭超迴路列車回起點。限時 10 分鐘，總資產最高者獲勝。`);
+    const ai = this.players.filter(p=>p.pers).map(p=>`${p.name}${PERS[p.pers].icon}${PERS[p.pers].name}`).join('、');
+    Sfx.choice();
+    if (this.mp){ this.say(`👥 多人對局開始！共 ${this.players.length} 位玩家${ai ? `，AI 補位：${ai}` : ''}。`); this.say(`⏱️ 每次輪到你時有 ${MP_DEC} 秒可以決定，超過時間系統會自動幫你選擇。限時 10 分鐘，總資產最高者獲勝。`);
+      if (this.mp === 'guest'){ this.renderPlayers(); this.gWait(); return; } this.beginTurn(); return; }
+    this.say(`🤖 對手個性：${ai}。`); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。棋盤共三圈 ${BN} 格：繞完內環走橋到中環、外環，再搭超迴路列車回起點。限時 10 分鐘，總資產最高者獲勝。`);
     this.beginTurn();
   },
-  slotOffset(p){ return [-1.3, 0, 1.3][p.idx]; },
+  slotOffset(p){ const n = this.nP || 3; return (n <= 3 ? [-1.3, 0, 1.3] : n === 4 ? [-1.65, -.55, .55, 1.65] : [-1.8, -.9, 0, .9, 1.8])[p.idx] || 0; },
   tilePos(i, p){ const t = this.tiles[i]; const r = t.r + (p ? this.slotOffset(p) : 0); return new V3(Math.cos(t.ang)*r, .38, Math.sin(t.ang)*r); },
   place(p, i){ p.pos = i; p.P.root.position.copy(this.tilePos(i,p)); this.face(p, i); },
   face(p, i){ const a = this.tiles[i].ang; p.P.root.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a)); },
   cur(){ return this.players[this.turn]; },
-  say(html){ this.log.push(html); if (this.log.length > 3) this.log.shift(); $('#bMsg').innerHTML = this.log.map(l=>`<div>${l}</div>`).join(''); },
-  btns(list){ $('#bBtns').innerHTML = ''; list.forEach(b=>{ const e = document.createElement('button'); e.className = 'btn ' + (b.cls||''); e.textContent = b.label; e.disabled = !!b.disabled; e.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); b.fn(); }); $('#bBtns').appendChild(e); }); },
+  say(html){ this.log.push(html); if (this.log.length > 3) this.log.shift(); $('#bMsg').innerHTML = this.log.map(l=>`<div>${l}</div>`).join(''); this.dirty(); },
+  btns(list){
+    this.pend = null; const rp = this.remoteOf();
+    if (rp){ $('#bBtns').innerHTML = '';
+      if (list.length){ this.pend = { kind:'b', acts:list, t:MP_DEC, p:rp, seq:++this.seq }; this.pend.msg = { t:'btns', seq:this.seq, list:list.map(b=>({ label:b.label, cls:b.cls||'', disabled:!!b.disabled })) }; Net.to(rp.peer, this.pend.msg); this.waitUI(); }
+      else Net.to(rp.peer, { t:'btns', seq:0, list:[] });
+      return; }
+    if (this.mp === 'host' && list.length && this.cur() && this.cur().human) this.pend = { kind:'lb', acts:list, t:MP_DEC };
+    this.drawBtns(list); },
+  drawBtns(list){ $('#bBtns').innerHTML = ''; list.forEach(b=>{ const e = document.createElement('button'); e.className = 'btn ' + (b.cls||''); e.textContent = b.label; e.disabled = !!b.disabled; e.addEventListener('click', ()=>{ if (e.disabled) return; Sfx.init(); Sfx.click(); this.pend = null; b.fn(); }); $('#bBtns').appendChild(e); }); },
+  // ---- 多人共玩：房主主控，遠端玩家的按鈕與視窗轉送給對方 ----
+  remoteOf(){ const p = this.cur(); return this.mp === 'host' && p && p.peer && !p.out ? p : null; },
+  isMe(p){ return !!p && p.idx === this.meIdx && p.human; },
+  net(d){ if (this.mp === 'host') Net.all(d); },
+  dirty(){ if (this.mp !== 'host' || this._dt) return; this._dt = setTimeout(()=>{ this._dt = 0; if (this.active && this.mp === 'host') Net.all({ t:'snap', s:this.snap() }); }, 80); },
+  snap(){ return { time:Math.ceil(this.time), turn:this.turn, spd:this.spd, fin:this.finishing ? 1 : 0, log:this.log.slice(),
+    pl:this.players.map(p=>[p.money, p.pos, p.out ? 1 : 0, p.skip, p.name, p.human ? 1 : 0]),
+    tl:this.tiles.map(t=>t.owner ? [t.owner.idx, t.lvl, t.mort ? 1 : 0] : 0),
+    orbs:(this.orbs||[]).map(o=>[o.i, o.kind === 'chance' ? 1 : 0]) }; },
+  waitUI(){ const P = this.pend; if (!P || !P.p) return; $('#bBtns').innerHTML = `<button class="btn ghost" disabled id="bWait">⏳ 等待 ${P.p.name} 決定…（${Math.ceil(P.t)} 秒）</button>`; },
+  onAct(from, d){
+    const P = this.pend; if (!this.active || !P || !P.p || P.p.peer !== from || d.seq !== P.seq) return;
+    if (d.k === 'x'){ if (!P.map || !this.tiles[+d.i]) return; this.pend = null; P.map(String(d.x), +d.i);
+      if (!this.pend && this.active && !this.finishing){ this.pend = P; P.seq = P.msg.seq = ++this.seq; Net.to(from, P.msg); this.waitUI(); } return; }
+    const a = P.acts[+d.i]; if (!a || a.disabled) return;
+    this.pend = null; if (P.kind === 'c') Net.to(from, { t:'shut' }); a.fn(); },
+  autoPick(){
+    const P = this.pend; if (!P) return; this.pend = null;
+    const ok = P.acts.filter(a=>!a.disabled), re = /結束回合|不買|略過|返回|不賣|確定|支付租金|穩拿|繳交|休息/;
+    const a = ok.find(a=>re.test(String(a.label).replace(/<[^>]+>/g,''))) || ok[0] || P.acts[0];
+    if (P.kind === 'c' && P.p && P.p.peer) Net.to(P.p.peer, { t:'shut', auto:1 });
+    if (P.kind === 'lc') closeModal('tileModal');
+    const who = P.p ? P.p.name : this.players[this.meIdx].name;
+    if (a){ this.say(`⏱️ ${who} 超過 ${MP_DEC} 秒沒有動作，自動選擇「${String(a.label).replace(/<[^>]+>/g,'')}」`); if (!P.p) toast('⏱️ 超過時間沒有動作，系統已自動幫你選擇','bad'); a.fn(); } },
+  peerLost(id){
+    const p = this.players.find(x=>x.peer === id); if (!p || !this.active) return;
+    const nm = p.name; p.peer = null; p.human = false; p.pers = 'bal'; p.name = nm + '（AI 代打）';
+    this.say(`📴 ${nm} 離線了，由 AI 接手。`); toast(`📴 ${nm} 離線了，由 AI 接手`,'bad');
+    if (this.pend && this.pend.p === p) this.autoPick(); this.renderPlayers(); },
+  // 客端：只顯示，不計算
+  gWait(){ const c = this.cur(); if (!c || this.isMe(c)) return; $('#bBtns').innerHTML = `<button class="btn ghost" disabled>⏳ 輪到 ${c.name}</button>`; },
+  gRecv(d){
+    if (!this.active || this.mp !== 'guest') return;
+    if (d.t === 'snap') return this.applySnap(d.s);
+    if (d.t === 'mv'){ const p = this.players[d.w]; if (!p || !Array.isArray(d.path) || !d.path.length) return;
+      if (this.mv){ const m = this.mv, last = m.path[m.path.length-1]; if (last != null) this.place(m.p, last); this.mv = null; }
+      this.mv = { p, path:d.path.slice(), q:0, from:p.pos, back:!!d.back, mirror:true }; return; }
+    if (d.t === 'dice') return this.gDice(d.a, d.b, d.sk);
+    if (d.t === 'btns'){ this.gDl = 0; this.gClock = d.list.length ? MP_DEC : 0;
+      if (!d.list.length) return this.gWait();
+      Sfx.choice(); this.drawBtns(d.list.map((b,i)=>({ label:b.label, cls:b.cls, disabled:b.disabled, fn:()=>Net.send({ t:'act', seq:d.seq, k:'b', i }) }))); return; }
+    if (d.t === 'card'){ this.gDl = 0; this.gClock = MP_DEC; const o = d.o;
+      this.showCard({ col:o.col, eyebrow:o.eyebrow, icon:safeHtml(o.icon), title:safeHtml(o.title), sub:o.sub, html:safeHtml(o.html),
+        actions:o.actions.map((a,i)=>({ label:safeHtml(a.label), cls:a.cls, disabled:a.disabled, fn:()=>{ this.gClock = 0; Net.send({ t:'act', seq:d.seq, k:'a', i }); } })) });
+      this.bodyBtns((x,i)=>Net.send({ t:'act', seq:d.seq, k:'x', x, i })); return; }
+    if (d.t === 'shut'){ closeModal('tileModal'); this.gClock = 0; if (d.auto) toast('⏱️ 超過時間沒有動作，系統已自動幫你選擇','bad'); return; }
+    if (d.t === 'end'){ this.finishing = true; this.mv = null; return this.showResults(d.r, d.early, d.up); }
+  },
+  applySnap(s){
+    const turnChanged = s.turn !== this.turn;
+    this.time = s.time; this.turn = s.turn; this.spd = s.spd; this.finishing = !!s.fin;
+    s.pl.forEach((a,k)=>{ const p = this.players[k]; if (!p) return; p.money = a[0]; p.skip = a[3]; p.name = a[4]; p.human = !!a[5];
+      if (a[2] && !p.out){ p.out = true; p.P.root.visible = false; burst(p.P.root.position.clone().setY(2), 0xff4d5e, 60, 10, 1.2); }
+      if (!(this.mv && this.mv.p === p) && p.pos !== a[1]) this.place(p, a[1]); });
+    s.tl.forEach((v,i)=>{ const t = this.tiles[i]; if (!t) return; const o = v ? this.players[v[0]] || null : null, l = v ? v[1] : 0, m = v ? !!v[2] : false;
+      if (t.owner !== o || t.lvl !== l || !!t.mort !== m){ const fresh = o && (t.owner !== o || t.lvl !== l); t.owner = o; t.lvl = l; t.mort = m; this.paintTile(t);
+        if (fresh){ Sfx.build(); burst(t.pos.clone().setY(2), PHEX[o.idx], 40, 7, 1); } } });
+    const key = o=>o.i + ':' + (o.kind === 'chance' ? 1 : 0), want = s.orbs.map(([i,c])=>i + ':' + c);
+    this.orbs = this.orbs.filter(o=>{ if (want.includes(key(o))) return true; burst(o.g.position.clone(), o.kind==='chance'?0xffd27a:0xb48cff, 30, 7, .8); disposeTree(o.g); return false; });
+    s.orbs.forEach(([i,c])=>{ if (!this.orbs.some(o=>key(o) === i + ':' + c)) this.spawnOrb(i, c ? 'chance' : 'fate'); });
+    if (s.log.join('|') !== this.log.join('|')){ this.log = s.log.slice(); $('#bMsg').innerHTML = this.log.map(l=>`<div>${safeHtml(l)}</div>`).join(''); }
+    this.renderPlayers(); this.gWait();
+    if (turnChanged && !this.mv && this.cur()){ this.focus(this.cur()); if (this.isMe(this.cur())) Sfx.choice(); }
+  },
+  gDice(a, b, sk){ if (sk) return; const d = $('#bDice'); d.hidden = false; d.className = 'roll'; let n = 0;
+    const iv = setInterval(()=>{ d.children[0].textContent = pick(DICE); d.children[1].textContent = pick(DICE); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1] || '⚀'; d.children[1].textContent = DICE[b-1] || '⚀'; d.className = 'done'; Sfx.coin(); setTimeout(()=>{ d.hidden = true; }, 900); } }, 70/Math.max(1, this.rate())); },
   later(sec, fn){ this.wait = sec; this.after = fn; },
   // 速度：AI 回合依設定加速，⏭️ 略過時 AI 幾乎瞬間完成；玩家自己的回合最多 2 倍速
   spd: (()=>{ try { const v = +localStorage.getItem('lumina_board_spd'); return v >= 0 && v < 4 ? v : 0; } catch(e){ return 0; } })(),
@@ -3039,10 +3166,10 @@ const Board = {
   syncSpd(){ const b = $('#bSpeed'); b.textContent = ['▶ 1×','⏩ 2×','⏩ 4×','⏭️ 略過 AI'][this.spd]; b.classList.toggle('on', this.spd > 0); b.title = '切換 AI 回合速度（目前：' + ['正常','2 倍速','4 倍速','略過動畫'][this.spd] + '）'; },
   cycleSpd(){ this.spd = (this.spd + 1) % 4; try { localStorage.setItem('lumina_board_spd', this.spd); } catch(e){} this.syncSpd(); toast(['▶ AI 回合：正常速度','⏩ AI 回合：2 倍速（你的回合也 2 倍速）','⏩ AI 回合：4 倍速','⏭️ AI 回合：略過動畫，幾乎瞬間完成'][this.spd]); },
   focus(p){ const w = p.P.root.position; ctrl.tTarget.set(w.x*.9, 2, w.z*.9); const rk = this.tiles.length ? this.tiles[p.pos].ring : 0; ctrl.tR = (window.innerWidth < 641 ? 60 : 46) + rk*10; ctrl.tPh = 1.0; const a = Math.atan2(w.z, w.x); ctrl.tTh = a + Math.round((ctrl.th - a)/(Math.PI*2))*Math.PI*2; },
-  spawnOrb(){
+  spawnOrb(fi, fk){
     const used = new Set([...this.orbs.map(o=>o.i), ...this.players.map(p=>p.pos), 0]);
-    let i, n = 0; do { i = Math.floor(Math.random()*BN); } while (used.has(i) && ++n < 50);
-    const kind = Math.random() < .5 ? 'chance' : 'fate', col = kind==='chance' ? 0xffd27a : 0xb48cff;
+    let i = fi, n = 0; if (i == null) do { i = Math.floor(Math.random()*BN); } while (used.has(i) && ++n < 50);
+    const kind = fk || (Math.random() < .5 ? 'chance' : 'fate'), col = kind==='chance' ? 0xffd27a : 0xb48cff;
     const g = new THREE.Group(); const pos = this.tiles[i].pos; g.position.set(pos.x, 3.2, pos.z);
     g.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.15,0), M(col,{ emissive:col, emissiveIntensity:1.8, transparent:true, opacity:.9 })));
     const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map:orbTexture(kind==='chance'?'機':'命', kind==='chance'?'#ffd27a':'#c9a6ff'), transparent:true, depthWrite:false })); lab.scale.set(2.8,2.8,1); lab.position.y = 2.3; g.add(lab);
@@ -3050,7 +3177,7 @@ const Board = {
     const o = { i, kind, g, ph:rand(0,6), born:0 }; this.orbs.push(o); return o;
   },
   orbAt(i){ return (this.orbs||[]).find(o=>o.i===i); },
-  takeOrb(o){ this.orbs = this.orbs.filter(x=>x!==o); burst(o.g.position.clone(), o.kind==='chance'?0xffd27a:0xb48cff, 40, 8, 1); disposeTree(o.g); setTimeout(()=>{ if (this.active && this.group) this.spawnOrb(); }, 1500); },
+  takeOrb(o){ this.orbs = this.orbs.filter(x=>x!==o); burst(o.g.position.clone(), o.kind==='chance'?0xffd27a:0xb48cff, 40, 8, 1); disposeTree(o.g); setTimeout(()=>{ if (this.active && this.group){ this.spawnOrb(); this.dirty(); } }, 1500); },
   shuffleOrbs(){ if (!this.orbs || !this.orbs.length || Math.random() > .55) return; const o = pick(this.orbs); this.orbs = this.orbs.filter(x=>x!==o); disposeTree(o.g); this.spawnOrb(); },
   fortune(p, kind, cont){
     const deck = FORTUNE[kind], c = pick(deck), good = kind==='chance', title = good ? '機會' : '命運', icon = good ? '🍀' : '🔮', col = good ? '#ffd27a' : '#b48cff';
@@ -3067,20 +3194,20 @@ const Board = {
     const p = this.cur(); this.renderPlayers(); this.focus(p); this.shuffleOrbs();
     if (p.skip > 0){ p.skip--; this.say(`🌀 ${p.name} 受颱風影響，暫停一回合。`); this.btns([]); return this.later(1.2, ()=>this.nextTurn()); }
     this.traded = false;
-    if (p.human){ this.phase = 'roll'; this.rollBtns(); this.say(`輪到你了！擲骰前可以先用「🏦 資產」抵押或贖回，或用「🤝 交易」買賣地產。`); }
+    if (p.human){ this.phase = 'roll'; this.rollBtns(); this.say(this.mp ? `👉 輪到 <b>${p.name}</b>！` : `輪到你了！擲骰前可以先用「🏦 資產」抵押或贖回，或用「🤝 交易」買賣地產。`); }
     else { this.phase = 'ai'; this.btns([]); this.aiHouse(p); if (this.aiPropose(p)) return; this.say(`${CIT[p.type].icon} ${p.name} 正在擲骰……`); this.later(.9, ()=>this.roll()); }
   },
   roll(){
     if (this.phase === 'moving') return; this.phase = 'moving'; this.btns([]);
     const a = 1+Math.floor(Math.random()*6), b = 1+Math.floor(Math.random()*6), d = $('#bDice');
-    const sp = this.rate();
+    const sp = this.rate(); this.net({ t:'dice', a, b, sk: sp >= 8 ? 1 : 0 });
     if (sp >= 8){ const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); return this.moveBy(p, a+b); }
     d.hidden = false; d.className = 'roll'; let n = 0;
     const iv = setInterval(()=>{ d.children[0].textContent = pick(DICE); d.children[1].textContent = pick(DICE); Sfx.tone(rand(700,1100),.04,'square',.04); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1]; d.children[1].textContent = DICE[b-1]; d.className = 'done'; Sfx.coin();
       const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); setTimeout(()=>{ d.hidden = true; }, 900); this.moveBy(p, a+b); } }, 70/sp);
   },
-  moveBy(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos+k)%BN); this.mv = { p, path, q:0, from:p.pos }; this.phase = 'moving'; },
-  moveBack(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos-k+BN*2)%BN); this.mv = { p, path, q:0, from:p.pos, back:true }; this.phase = 'moving'; },
+  moveBy(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos+k)%BN); this.mv = { p, path, q:0, from:p.pos }; this.phase = 'moving'; this.net({ t:'mv', w:p.idx, path }); },
+  moveBack(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos-k+BN*2)%BN); this.mv = { p, path, q:0, from:p.pos, back:true }; this.phase = 'moving'; this.net({ t:'mv', w:p.idx, path, back:1 }); },
   moveTo(p, idx){ const steps = (idx - p.pos + BN) % BN || BN; this.moveBy(p, steps); },
   stepDone(p, idx){
     p.pos = idx; if (this.rate() <= 4) Sfx.tone(520 + (idx%4)*80, .07, 'triangle', .06);
@@ -3132,13 +3259,20 @@ const Board = {
   },
   // 玩家落地：跳出資訊視窗，由玩家決定動作
   card(o){
-    this.btns([]);
+    this.btns([]); const rp = this.remoteOf();
+    if (rp){ this.pend = { kind:'c', acts:o.actions, t:MP_DEC, p:rp, seq:++this.seq, map:null };
+      this.pend.msg = { t:'card', seq:this.seq, o:{ col:o.col, eyebrow:o.eyebrow, icon:o.icon, title:o.title, sub:o.sub || '', html:o.html || '', actions:o.actions.map(a=>({ label:a.label, cls:a.cls || '', disabled:!!a.disabled })) } };
+      Net.to(rp.peer, this.pend.msg); this.waitUI(); return; }
+    if (this.mp === 'host') this.pend = { kind:'lc', acts:o.actions, t:MP_DEC };
+    this.showCard(o);
+  },
+  showCard(o){
     $('#tcHead').style.background = o.col; $('#tcEyebrow').textContent = o.eyebrow;
     $('#tcTitle').innerHTML = `<span class="ti">${o.icon}</span>${o.title}`; $('#tcSub').textContent = o.sub || '';
     $('#tcBody').innerHTML = o.html || '';
     const box = $('#tcBtns'); box.innerHTML = '';
     o.actions.forEach(a=>{ const e = document.createElement('button'); e.className = 'btn ' + (a.cls||''); e.innerHTML = a.label; e.disabled = !!a.disabled;
-      e.addEventListener('click', ()=>{ if (e.disabled) return; Sfx.init(); Sfx.click(); closeModal('tileModal'); a.fn(); }); box.appendChild(e); });
+      e.addEventListener('click', ()=>{ if (e.disabled) return; Sfx.init(); Sfx.click(); closeModal('tileModal'); this.pend = null; a.fn(); }); box.appendChild(e); });
     openModal('tileModal');
   },
   humanLand(p, t, def){
@@ -3146,7 +3280,7 @@ const Board = {
     const base = { col: def.k==='prop' ? DIST[def.d].col : ({ chance:'#62dcff', lotto:'#ffd27a', rest:'#9be15d', tax:'#ff8a94', storm:'#b48cff', gate:'#62e6a4', loop:'#ff8fa3', start:'#ffd27a' })[def.k] || '#62dcff',
       eyebrow:`📍 第 ${t.i+1} / ${BN} 格・${R}`, icon: def.k==='prop' ? '🏠' : def.icon, title:def.name, sub: def.k==='prop' ? `${DIST[def.d].name}・地產` : def.note };
     const show = (html, actions, extra={})=>this.card(Object.assign({}, base, { html, actions }, extra));
-    const done = d=>this.endTurn(d ?? .4);
+    const done = d=>this.endTurn(d ?? .4), Y = this.mp ? p.name : '你';
     if (def.k === 'prop'){
       const unit = Math.round(def.price*.12), rents = [1,3,6,11].map(m=>unit*m), grp = this.tiles.filter(x=>x.def.d===def.d), myN = grp.filter(x=>x.owner===p).length;
       const table = `<div class="tc-rent">${rents.map((r,l)=>`<span class="${t.owner && t.lvl===l ? 'on' : ''}">Lv.${l}<b>◈${r}</b></span>`).join('')}</div>`;
@@ -3154,7 +3288,7 @@ const Board = {
       if (!t.owner){ const ok = p.money >= def.price;
         return show(info + table + `<p class="tc-tip">集滿同一區 ${grp.length} 塊地，空地租金加倍。</p>`, [
           { label:`🏠 購買 ◈${def.price}`, cls:'warm', disabled:!ok, fn:()=>{ this.buy(p,t); done(); } },
-          { label:'不買，結束回合', cls:'ghost', fn:()=>{ this.say(`你決定不買 ${def.name}。`); done(); } } ]); }
+          { label:'不買，結束回合', cls:'ghost', fn:()=>{ this.say(`${Y}決定不買 ${def.name}。`); done(); } } ]); }
       if (t.owner === p){
         if (t.mort){ const rc = this.redeemCost(t); return show(info + table + `<p class="tc-tip">這塊地已抵押，不收租也不能升級。贖回要 ◈${rc}。</p>`, [
           { label:`🏦 贖回 ◈${rc}`, cls:'warm', disabled:p.money < rc, fn:()=>{ this.redeem(p,t); done(); } }, { label:'略過，結束回合', cls:'ghost', fn:()=>done() } ]); }
@@ -3163,36 +3297,36 @@ const Board = {
         return show(info + table + `<p class="tc-tip">升級後租金變成 ◈${nr}。</p>`, [
           { label:`⬆️ 升級 ◈${c}`, cls:'warm', disabled:p.money < c, fn:()=>{ this.upgrade(p,t); done(); } },
           { label:'略過，結束回合', cls:'ghost', fn:()=>done() } ]); }
-      if (t.mort) return show(info + table + `<p class="tc-tip">${t.owner.name} 把這塊地抵押了，這次不用付租金！</p>`, [{ label:'😄 太好了，結束回合', cls:'warm', fn:()=>{ this.say(`🏦 ${def.name} 已抵押，你免付租金。`); done(); } }]);
+      if (t.mort) return show(info + table + `<p class="tc-tip">${t.owner.name} 把這塊地抵押了，這次不用付租金！</p>`, [{ label:'😄 太好了，結束回合', cls:'warm', fn:()=>{ this.say(`🏦 ${def.name} 已抵押，${Y}免付租金。`); done(); } }]);
       const rent = this.rent(t), offer = Math.round((def.price + t.lvl*def.price*.5)*1.5), o = t.owner;
       const payRent = ()=>{ p.money -= rent; o.money += rent; Sfx.fail(); burst(t.pos.clone().setY(2), PHEX[o.idx], 24, 6, .8); };
       return show(info + table + `<p class="tc-tip">可以乖乖付租金，或出價 ◈${offer} 向 ${o.name} 收購這塊地（對方可能拒絕，拒絕時仍要付租金）。</p>`, [
-        { label:`💸 支付租金 ◈${rent}`, cls:'warm', fn:()=>{ payRent(); this.say(`💸 你支付 ${o.name} 租金 ◈${rent}`); done(1); } },
-        { label:`🤝 出價收購 ◈${offer}`, cls:'ghost', disabled:p.money < offer || this.monopoly(t), fn:()=>{
-          if (Math.random() < (o.money < 600 ? .8 : PERS[o.pers].buyout)){ p.money -= offer; o.money += offer; t.owner = p; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🤝 ${o.name} 接受出價！你以 ◈${offer} 買下 <b>${def.name}</b>`); this.achLand(p); Ach.unlock('dealer'); }
-          else { payRent(); this.say(`🙅 ${o.name} 拒絕收購，你仍支付租金 ◈${rent}`); }
+        { label:`💸 支付租金 ◈${rent}`, cls:'warm', fn:()=>{ payRent(); this.say(`💸 ${Y}支付 ${o.name} 租金 ◈${rent}`); done(1); } },
+        { label:`🤝 出價收購 ◈${offer}`, cls:'ghost', disabled:p.money < offer || this.monopoly(t) || o.human, fn:()=>{
+          if (Math.random() < (o.money < 600 ? .8 : PERS[o.pers].buyout)){ p.money -= offer; o.money += offer; t.owner = p; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🤝 ${o.name} 接受出價！${Y}以 ◈${offer} 買下 <b>${def.name}</b>`); this.achLand(p); if (this.isMe(p)) Ach.unlock('dealer'); }
+          else { payRent(); this.say(`🙅 ${o.name} 拒絕收購，${Y}仍支付租金 ◈${rent}`); }
           done(1); } } ]);
     }
     if (def.k === 'chance') return show(`<p class="tc-tip">伊甸從城市網路傳來一則訊號，可能是好消息，也可能要破財。</p>` + cash, [{ label:'📡 抽一張伊甸訊號', cls:'warm', fn:()=>{
       let c = pick(CHANCE); if (p.type==='drone') while (!c.good) c = pick(CHANCE); Sfx.exp();
       show(`<div class="tc-chance ${c.good?'good':'bad'}">${c.good?'✨':'⚠️'} ${c.t}</div>`, [{ label:'確定', cls:'warm', fn:()=>{ const res = c.run(p); this.say(`📡 伊甸訊號：${c.t}${res && res!=='move' ? `（${res}）` : ''}`); if (res !== 'move') done(.6); } }]); } }]);
     if (def.k === 'lotto') return show(`<p class="tc-tip">要穩穩拿一筆，還是賭一把？拉霸可能拿到 ◈0～350。</p>` + cash, [
-      { label:'💰 穩拿 ◈120', cls:'ghost', fn:()=>{ p.money += 120; Sfx.coin(); this.say(`💰 你在${def.name}穩穩拿到 ◈120`); done(.6); } },
+      { label:'💰 穩拿 ◈120', cls:'ghost', fn:()=>{ p.money += 120; Sfx.coin(); this.say(`💰 ${Y}在${def.name}穩穩拿到 ◈120`); done(.6); } },
       { label:'🎰 拉霸試手氣', cls:'warm', fn:()=>{ const v = Math.floor(Math.random()*8)*50; p.money += v; v ? Sfx.coin() : Sfx.fail(); if (v >= 200) burst(t.pos.clone().setY(3), 0xffd27a, 50, 9, 1.1);
         show(`<div class="tc-chance ${v>=150?'good':'bad'}">🎰 ${v ? `拉中 ◈${v}！` : '槓龜了，什麼都沒有……'}</div>`, [{ label:'確定', cls:'warm', fn:()=>{ this.say(`🎰 拉霸結果：◈${v}`); done(.4); } }]); } } ]);
-    if (def.k === 'rest'){ const v = def.v || 80; return show(row('休息獎勵', `◈${v}`) + cash, [{ label:`${def.icon} 休息一下，領 ◈${v}`, cls:'warm', fn:()=>{ p.money += v; Sfx.coin(); this.say(`${def.icon} 你在${def.name}休息，老闆請客 +◈${v}`); done(.6); } }]); }
-    if (def.k === 'tax') return show(row('應繳金額', `◈${def.v}`) + cash, [{ label:`🧾 繳交 ◈${def.v}`, cls:'warm', fn:()=>{ p.money -= def.v; Sfx.fail(); this.say(`${def.icon} 你繳交${def.name} ◈${def.v}`); done(.6); } }]);
-    if (def.k === 'storm') return show(`<p class="tc-tip">${p.type==='drone' ? '你是巡檢機，可以直接飛過去，不受影響！' : '風雨太大，下一回合要停留在這裡。'}</p>`, [{ label:'確定', cls:'warm', fn:()=>{ if (p.type!=='drone'){ p.skip = 1; flash = .5; Sfx.thunder(0); this.say(`${def.icon} ${def.name}！你下回合暫停。`); } else this.say('🤖 巡檢機穩穩飛過，不受影響！'); done(.6); } }]);
+    if (def.k === 'rest'){ const v = def.v || 80; return show(row('休息獎勵', `◈${v}`) + cash, [{ label:`${def.icon} 休息一下，領 ◈${v}`, cls:'warm', fn:()=>{ p.money += v; Sfx.coin(); this.say(`${def.icon} ${Y}在${def.name}休息，老闆請客 +◈${v}`); done(.6); } }]); }
+    if (def.k === 'tax') return show(row('應繳金額', `◈${def.v}`) + cash, [{ label:`🧾 繳交 ◈${def.v}`, cls:'warm', fn:()=>{ p.money -= def.v; Sfx.fail(); this.say(`${def.icon} ${Y}繳交${def.name} ◈${def.v}`); done(.6); } }]);
+    if (def.k === 'storm') return show(`<p class="tc-tip">${p.type==='drone' ? '你是巡檢機，可以直接飛過去，不受影響！' : '風雨太大，下一回合要停留在這裡。'}</p>`, [{ label:'確定', cls:'warm', fn:()=>{ if (p.type!=='drone'){ p.skip = 1; flash = .5; Sfx.thunder(0); this.say(`${def.icon} ${def.name}！${Y}下回合暫停。`); } else this.say('🤖 巡檢機穩穩飛過，不受影響！'); done(.6); } }]);
     if (def.k === 'loop') return show(`<p class="tc-tip">搭乘列車可以直達內環起點，經過起點領 ◈500；也可以留在外環，下回合繼續逛。</p>` + cash, [
       { label:'🚄 搭列車回起點', cls:'warm', fn:()=>{ this.say('🚄 你搭上超迴路列車，直奔內環起點！'); Sfx.exp(); this.moveTo(p, 0); } },
       { label:'留在外環，結束回合', cls:'ghost', fn:()=>done() } ]);
-    return show(`<p class="tc-tip">${def.note || ''}</p>` + cash, [{ label:'確定', cls:'warm', fn:()=>{ this.say(`${def.icon} 你停在${def.name}。`); done(.4); } }]);
+    return show(`<p class="tc-tip">${def.note || ''}</p>` + cash, [{ label:'確定', cls:'warm', fn:()=>{ this.say(`${def.icon} ${Y}停在${def.name}。`); done(.4); } }]);
   },
   upCost(p,t){ return Math.round(t.def.price*.5*(p.type==='arch'?.75:1)); },
   monopoly(t){ return t.owner && this.tiles.filter(x=>x.def.d===t.def.d).every(x=>x.owner===t.owner); },
   rent(t){ if (t.mort) return 0; let r = Math.round(t.def.price*.12) * [1,3,6,11][t.lvl]; if (t.lvl===0 && this.monopoly(t)) r *= 2; if (t.owner.type==='maker') r = Math.round(r*1.2); return r; },
   buy(p,t){ p.money -= t.def.price; t.owner = p; t.lvl = 0; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🏠 ${p.name} 買下 <b>${t.def.name}</b>${this.monopoly(t)?'，集滿整個'+DIST[t.def.d].name+'，租金加倍！':''}`); this.achLand(p); },
-  upgrade(p,t){ const c = this.upCost(p,t); p.money -= c; t.lvl++; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(3), PHEX[p.idx], 40, 7, 1); this.say(`⬆️ ${p.name} 把 <b>${t.def.name}</b> 升到 Lv.${t.lvl}（租金 ◈${this.rent(t)}）`); if (p.human && t.lvl >= 3) Ach.unlock('landmark'); },
+  upgrade(p,t){ const c = this.upCost(p,t); p.money -= c; t.lvl++; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(3), PHEX[p.idx], 40, 7, 1); this.say(`⬆️ ${p.name} 把 <b>${t.def.name}</b> 升到 Lv.${t.lvl}（租金 ◈${this.rent(t)}）`); if (this.isMe(p) && t.lvl >= 3) Ach.unlock('landmark'); },
   paintTile(t){
     while (t.houses.children.length) disposeTree(t.houses.children[0]);
     if (!t.owner){ t.edgeMat.color.set(DIST[t.def.d] ? DIST[t.def.d].col : '#9ff7ff'); t.mesh.material[2].emissiveIntensity = 0; return; }
@@ -3223,7 +3357,7 @@ const Board = {
   value(t){ return t.def.price + t.lvl*Math.round(t.def.price*.5); },
   mortVal(t){ return Math.round(this.value(t)*.5); },
   redeemCost(t){ return Math.round(this.mortVal(t)*1.1); },
-  mortgage(p, t, quiet){ if (t.mort || t.owner !== p) return; t.mort = true; p.money += this.mortVal(t); if (p.human) this.usedMort = true; this.paintTile(t); if (!quiet){ Sfx.coin(); this.say(`🏦 ${p.name} 抵押 <b>${t.def.name}</b>，拿到 ◈${this.mortVal(t)}`); } this.renderPlayers(); },
+  mortgage(p, t, quiet){ if (t.mort || t.owner !== p) return; t.mort = true; p.money += this.mortVal(t); if (this.isMe(p)) this.usedMort = true; this.paintTile(t); if (!quiet){ Sfx.coin(); this.say(`🏦 ${p.name} 抵押 <b>${t.def.name}</b>，拿到 ◈${this.mortVal(t)}`); } this.renderPlayers(); },
   redeem(p, t){ const c = this.redeemCost(t); if (!t.mort || p.money < c) return; p.money -= c; t.mort = false; this.paintTile(t); Sfx.build(); this.say(`🔓 ${p.name} 花 ◈${c} 贖回 <b>${t.def.name}</b>`); this.renderPlayers(); },
   raise(p, need){ const own = this.tiles.filter(t=>t.owner===p && !t.mort && !this.monopoly(t)).sort((a,b)=>a.def.price-b.def.price); let got = 0; while (got < need && own.length){ const t = own.shift(); got += this.mortVal(t); this.mortgage(p, t); } },
   aiHouse(p){ const P0 = PERS[p.pers];
@@ -3232,7 +3366,7 @@ const Board = {
   dWant(o, t){ const grp = this.tiles.filter(x=>x.def.d===t.def.d); return grp.filter(x=>x.owner===o).length / grp.length; },
   // AI 主動向玩家提出收購（通常是為了集滿一區）
   aiPropose(p){
-    const me = this.players[0]; if (me.out || this.spd === 3 || Math.random() > PERS[p.pers].propose) return false;
+    const me = this.players[0]; if (this.mp || me.out || this.spd === 3 || Math.random() > PERS[p.pers].propose) return false;
     const cand = this.tiles.filter(t=>t.owner===me && !t.mort && !this.monopoly(t) && this.dWant(p,t) >= .5).sort((a,b)=>this.dWant(p,b)-this.dWant(p,a))[0];
     if (!cand) return false; const price = Math.round(this.value(cand) * (PERS[p.pers].bid + .35));
     if (p.money - price < PERS[p.pers].keep) return false;
@@ -3244,14 +3378,14 @@ const Board = {
   },
   transfer(t, buyer, seller, price){ buyer.money -= price; seller.money += price; t.owner = buyer; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[buyer.idx], 40, 7, 1);
     this.say(`🤝 ${seller.name} 以 ◈${fmt(price)} 把 <b>${t.def.name}</b> 賣給 ${buyer.name}${this.monopoly(t)?`，${buyer.name} 集滿${DIST[t.def.d].name}！`:''}`);
-    if (buyer.human || seller.human) Ach.unlock('dealer'); if (buyer.human) this.achLand(buyer); this.renderPlayers(); },
-  achLand(p){ if (!p.human) return; const mine = this.tiles.filter(t=>t.owner===p);
+    if (this.isMe(buyer) || this.isMe(seller)) Ach.unlock('dealer'); if (this.isMe(buyer)) this.achLand(buyer); this.renderPlayers(); },
+  achLand(p){ if (!this.isMe(p)) return; const mine = this.tiles.filter(t=>t.owner===p);
     const full = Object.keys(DIST).filter(d=>{ const g = this.tiles.filter(t=>t.def.d===d); return g.length && g.every(t=>t.owner===p); });
     if (full.length){ Ach.unlock('mono'); full.forEach(d=>Ach.addDist(d)); } if (full.length >= 3) Ach.unlock('mono3');
     if (new Set(mine.map(t=>t.ring)).size >= 3) Ach.unlock('tycoon3'); },
   rollBtns(){ const p = this.cur(); if (!p || !p.human) return; const own = this.tiles.some(t=>t.owner===p);
     this.btns([{ label:'🎲 擲骰子', cls:'warm', fn:()=>this.roll() }, { label:'🏦 資產', cls:'ghost', disabled:!own, fn:()=>this.assets() }, { label:'🤝 交易', cls:'ghost', disabled:this.traded, fn:()=>this.trade() }]); },
-  bodyBtns(map){ $('#tcBody').querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click', ()=>{ if (b.disabled) return; Sfx.init(); Sfx.click(); map(b.dataset.x, +b.dataset.i); })); },
+  bodyBtns(map){ if (this.pend && this.pend.kind === 'c'){ this.pend.map = map; return; } $('#tcBody').querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click', ()=>{ if (b.disabled) return; Sfx.init(); Sfx.click(); map(b.dataset.x, +b.dataset.i); })); },
   assets(){
     const p = this.cur(), own = this.tiles.filter(t=>t.owner===p).sort((a,b)=>a.i-b.i);
     const rows = own.map(t=>{ const mv = this.mortVal(t), rc = this.redeemCost(t);
@@ -3260,7 +3394,7 @@ const Board = {
     this.card({ col:'#62e6a4', eyebrow:'🏦 地產銀行', icon:'🏦', title:'抵押與贖回', sub:`你的現金 ◈${fmt(p.money)}・地產 ${own.length} 塊`,
       html:`<p class="tc-tip">抵押可以立刻拿到地產價值的一半現金，但抵押期間不收租、也不能升級。贖回要多付 10% 手續費。</p><div class="tc-assets">${rows || '<p class="tc-tip">你還沒有地產。</p>'}</div>`,
       actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] });
-    this.bodyBtns((x,i)=>{ const t = this.tiles[i]; if (x==='mort') this.mortgage(p,t); else this.redeem(p,t); this.assets(); });
+    this.bodyBtns((x,i)=>{ const t = this.tiles[i]; if (t && t.owner === p){ if (x==='mort') this.mortgage(p,t); else if (x==='redeem') this.redeem(p,t); } this.assets(); });
   },
   trade(){
     const me = this.cur(); if (this.traded) return;
@@ -3277,8 +3411,9 @@ const Board = {
         <div class="sec-title" style="margin:12px 0 6px">賣給 AI</div><div class="tc-assets">${sellRows || '<p class="tc-tip">目前沒有 AI 想買你的地。</p>'}</div>`,
       actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] });
     this.bodyBtns((x,i)=>{ const t = this.tiles[i];
-      if (x==='sell'){ const best = this.bestBuyer(t); if (!best) return; this.traded = true; this.transfer(t, best.o, me, best.price); return this.tradeResult(true, `${best.o.name} 以 ◈${fmt(best.price)} 買下 ${t.def.name}。`); }
-      const o = t.owner, P0 = PERS[o.pers], v = this.value(t), offer = Math.round(v*(x==='b1'?1.25:1.6)), r = offer/v;
+      if (this.traded || !t.owner || t.mort || this.monopoly(t)) return;
+      if (x==='sell'){ if (t.owner !== me) return; const best = this.bestBuyer(t); if (!best) return; this.traded = true; this.transfer(t, best.o, me, best.price); return this.tradeResult(true, `${best.o.name} 以 ◈${fmt(best.price)} 買下 ${t.def.name}。`); }
+      const o = t.owner; if (o.human || o.out || (x!=='b1' && x!=='b2')) return; const P0 = PERS[o.pers], v = this.value(t), offer = Math.round(v*(x==='b1'?1.25:1.6)), r = offer/v; if (me.money < offer) return;
       let pr = r >= P0.sellMul ? .9 : Math.max(0, (r-1)/(P0.sellMul-1))*.65; if (o.money < 400) pr += .3; if (this.dWant(o,t) >= .5) pr -= .35;
       this.traded = true;
       if (Math.random() < pr){ this.transfer(t, me, o, offer); this.tradeResult(true, `${o.name} 接受了！你以 ◈${fmt(offer)} 買下 ${t.def.name}。`); }
@@ -3290,23 +3425,32 @@ const Board = {
   tradeResult(ok, txt){ this.card({ col: ok ? '#62e6a4' : '#ff8a94', eyebrow:'🤝 交易結果', icon: ok ? '✅' : '🙅', title: ok ? '成交！' : '對方拒絕', sub:'', html:`<div class="tc-chance ${ok?'good':'bad'}">${txt}</div>`, actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] }); },
   checkEnd(){
     if (!this.active || this.finishing) return true;
-    const me = this.players[0];
-    if (this.time <= 0 || me.out || this.alive().length <= 1){ this.finishing = true; this.btns([]); this.later(.8, ()=>this.results()); return true; }
+    if (this.time <= 0 || !this.players.some(p=>p.human && !p.out) || this.alive().length <= 1){ this.finishing = true; this.btns([]); this.later(.8, ()=>this.results()); return true; }
     return false;
   },
   results(){
+    this.finishing = true; this.pend = null; this.btns([]);
     const ranked = [...this.players].sort((a,b)=> (a.out-b.out) || this.netWorth(b)-this.netWorth(a));
-    const me = this.players[0], rank = ranked.indexOf(me) + 1, nw = this.netWorth(me);
-    const early = !me.out && this.time > 0 && this.alive().length > 1;
-    const base = me.out ? 150 : Math.round([1000 + nw*.3, 500 + nw*.15, 200 + nw*.06][rank-1]);
+    const early = this.time > 0 && this.alive().length > 1 && this.players.some(p=>p.human && !p.out);
+    const r = ranked.map(p=>({ i:p.idx, nw:Math.round(this.netWorth(p)), m:p.money, n:this.tiles.filter(t=>t.owner===p).length, out:p.out ? 1 : 0 }));
+    this.net({ t:'end', r, early: early ? 1 : 0, up: this.time <= 0 ? 1 : 0 });
+    this.showResults(r, early, this.time <= 0);
+  },
+  showResults(r, early, up){
+    const mi = this.meIdx, rank = r.findIndex(x=>x.i===mi) + 1, mine = r[rank-1] || { nw:0, out:1 }, nw = mine.nw, out = !!mine.out;
+    const K = [[1000,.3],[500,.15],[200,.06],[120,.04],[80,.03]][rank-1] || [80,.03];
+    const base = out ? 150 : Math.round(K[0] + nw*K[1]);
     const pts = early ? Math.round(base*.7) : base;
-    if (rank === 1 && !me.out && !early){ Ach.count('boardWin'); if (this.usedMort) Ach.unlock('phoenix'); }
-    if (!me.out && this.players.slice(1).every(p=>p.out)) Ach.unlock('wipeout');
-    $('#beTitle').textContent = me.out ? '💥 你破產了，下次再接再厲！' : rank===1 ? '🏆 你是環島富翁！' : `第 ${rank} 名，再接再厲！`;
-    $('#beText').innerHTML = `${this.time<=0?'10 分鐘時間到。':early?`<span style="color:#ff8fa3">⚠️ 回合未結束就離開，積分扣 30%（🎲 ${fmt(base)} → ${fmt(pts)}）。</span>`:'對局提前結束。'}你獲得 <b>🎲 ${fmt(pts)} 富翁積分</b>，選一種方式換成城市建設資源：`;
-    $('#beRank').innerHTML = ranked.map((p,k)=>`<div class="rank ${p===me?'me':''}"><div class="no" style="color:${PCOL[p.idx]}">${k+1}</div><div><b>${CIT[p.type].icon} ${p.name}</b><br><small style="color:var(--muted)">現金 ◈${fmt(Math.max(0,p.money))}・地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${p.out?'・已破產':''}</small></div><div class="mono" style="font-weight:900">◈${fmt(Math.max(0,this.netWorth(p)))}</div></div>`).join('');
-    closeModal('tileModal'); this.pts = pts; this.conv = this.conv || 'mix'; this.reward = this.convert(); this.renderConv(); Sfx.build(); openModal('boardEnd');
-    if (rank===1 && !me.out) for (let k=0;k<5;k++) setTimeout(()=>burst(new V3(rand(-25,25), rand(20,36), rand(-25,25)), pick([0xffd27a,0x62dcff,0xff8fa3]), 60, 14, 1.5), k*250);
+    if (rank === 1 && !out && !early){ Ach.count('boardWin'); if (this.usedMort) Ach.unlock('phoenix'); }
+    if (!out && r.length > 1 && r.every(x=>x.i===mi || x.out)) Ach.unlock('wipeout');
+    const why = this.mp === 'guest' ? '房主提前結算對局' : this.mp ? '你提前結算對局' : '回合未結束就離開';
+    $('#beTitle').textContent = out ? '💥 你破產了，下次再接再厲！' : rank===1 ? '🏆 你是環島富翁！' : `第 ${rank} 名，再接再厲！`;
+    $('#beText').innerHTML = `${up?'10 分鐘時間到。':early?`<span style="color:#ff8fa3">⚠️ ${why}，積分扣 30%（🎲 ${fmt(base)} → ${fmt(pts)}）。</span>`:'對局提前結束。'}你獲得 <b>🎲 ${fmt(pts)} 富翁積分</b>，選一種方式換成城市建設資源：`;
+    $('#beRank').innerHTML = r.map((x,k)=>{ const p = this.players[x.i]; if (!p) return ''; return `<div class="rank ${x.i===mi?'me':''}"><div class="no" style="color:${PCOL[p.idx]}">${k+1}</div><div><b>${CIT[p.type].icon} ${p.name}${this.mp && x.i===mi ? ' <em class="you">你</em>' : ''}</b><br><small style="color:var(--muted)">現金 ◈${fmt(Math.max(0,x.m))}・地產 ${x.n} 塊${x.out?'・已破產':''}</small></div><div class="mono" style="font-weight:900">◈${fmt(Math.max(0,x.nw))}</div></div>`; }).join('');
+    $('#btnBoardAgain').textContent = this.mp ? '👥 回到房間' : '🔁 再玩一局';
+    $('#btnBoardBack').textContent = this.mp ? (this.mp === 'host' ? '🏙️ 回到城市（解散房間）' : '🏙️ 回到城市（離開房間）') : '🏙️ 回到城市';
+    closeModal('tileModal'); $('#bClock').hidden = true; this.pts = pts; this.conv = this.conv || 'mix'; this.reward = this.convert(); this.renderConv(); Sfx.build(); openModal('boardEnd');
+    if (rank===1 && !out) for (let k=0;k<5;k++) setTimeout(()=>burst(new V3(rand(-25,25), rand(20,36), rand(-25,25)), pick([0xffd27a,0x62dcff,0xff8fa3]), 60, 14, 1.5), k*250);
   },
   convert(){ const p = this.pts || 0; return this.conv === 'money' ? { money:p, mat:0 } : this.conv === 'mat' ? { money:0, mat:Math.round(p*.45) } : { money:Math.round(p*.5), mat:Math.round(p*.5*.45) }; },
   renderConv(){
@@ -3321,29 +3465,38 @@ const Board = {
     this.tiles = []; this.players = []; this.mv = null; this.orbs = [];
   },
   exit(){
-    this.claim(); this.active = false; this.cleanup(); closeModal('boardEnd'); closeModal('tileModal');
+    this.claim(); this.active = false; this.cleanup(); closeModal('boardEnd'); closeModal('tileModal'); this.mp = null; this.pend = null; this.meIdx = 0; $('#bSpeed').hidden = false; $('#bClock').hidden = true; $('#btnBoardAgain').textContent = '🔁 再玩一局'; $('#btnBoardBack').textContent = '🏙️ 回到城市';
     document.getElementById('app').classList.remove('board-on'); $('#boardHud').hidden = true; $('#bDice').hidden = true;
     citizens.forEach(c=>c.root.visible = true); resetView(); updateHUD(true); syncPill();
   },
   renderPlayers(){
-    $('#bPlayers').innerHTML = this.players.map((p,k)=>`<div class="bp ${k===this.turn&&!p.out?'on':''} ${p.out?'out':''}"><div class="dot" style="border-color:${PCOL[p.idx]}">${CIT[p.type].icon}</div><div style="min-width:0"><b>${p.name}</b><small>${p.pers?`<span class="pers ${p.pers}" title="${PERS[p.pers].desc}">${PERS[p.pers].icon}${PERS[p.pers].name}</span> `:''}${p.out?'已破產':`地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${this.tiles.some(t=>t.owner===p&&t.mort)?`・抵押 ${this.tiles.filter(t=>t.owner===p&&t.mort).length}`:''}${p.skip?'・颱風停留':''}`}</small></div><div class="mny" style="color:${PCOL[p.idx]}">◈${fmt(Math.max(0,p.money))}</div></div>`).join('');
+    $('#bPlayers').innerHTML = this.players.map((p,k)=>`<div class="bp ${k===this.turn&&!p.out?'on':''} ${p.out?'out':''}"><div class="dot" style="border-color:${PCOL[p.idx]}">${CIT[p.type].icon}</div><div style="min-width:0"><b>${p.name}${this.mp && this.isMe(p) ? ' <em class="you">你</em>' : ''}</b><small>${p.pers?`<span class="pers ${p.pers}" title="${PERS[p.pers].desc}">${PERS[p.pers].icon}${PERS[p.pers].name}</span> `:''}${p.out?'已破產':`地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${this.tiles.some(t=>t.owner===p&&t.mort)?`・抵押 ${this.tiles.filter(t=>t.owner===p&&t.mort).length}`:''}${p.skip?'・颱風停留':''}`}</small></div><div class="mny" style="color:${PCOL[p.idx]}">◈${fmt(Math.max(0,p.money))}</div></div>`).join(''); this.dirty();
   },
   update(dt, t){
     if (!this.active) return;
-    if (!this.finishing && !isModalOpen()){ this.time -= dt; if (this.time <= 0) this.time = 0; }
+    const guest = this.mp === 'guest', paused = this.mp ? !!(this.pend && (this.pend.kind === 'c' || this.pend.kind === 'lc')) : isModalOpen();
+    if (!guest && !this.finishing && !paused){ this.time -= dt; if (this.time <= 0) this.time = 0; }
+    if (this.mp === 'host'){
+      if (this.pend && !this.finishing){ if (!this.pend.dl) this.pend.dl = Date.now() + this.pend.t*1000; this.pend.t = (this.pend.dl - Date.now())/1000; if (this.pend.p){ const w = $('#bWait'); if (w) w.textContent = `⏳ 等待 ${this.pend.p.name} 決定…（${Math.max(0, Math.ceil(this.pend.t))} 秒）`; } if (this.pend.t <= 0) this.autoPick(); }
+      this._snapT = (this._snapT || 0) + dt; if (this._snapT > 1){ this._snapT = 0; this.dirty(); } }
+    if (guest && this.gClock > 0){ if (!this.gDl) this.gDl = Date.now() + this.gClock*1000; this.gClock = (this.gDl - Date.now())/1000; } else this.gDl = 0;
+    const clk = this.finishing ? -1 : this.mp === 'host' ? (this.pend && !this.pend.p ? this.pend.t : -1) : guest ? (this.gClock > 0 ? this.gClock : -1) : -1;
+    const ck = clk > 0 ? '⏳ ' + Math.ceil(clk) + ' 秒' : '';
+    if (ck !== this._clk){ this._clk = ck; $('#bClock').hidden = !ck; $('#bClock').textContent = ck ? ck + '內做出決定' : ''; $('#tcClock').hidden = !ck; $('#tcClock').textContent = ck; $('#bClock').classList.toggle('warn', clk <= 10); $('#tcClock').classList.toggle('warn', clk <= 10); }
     $('#bTimer').textContent = mmss(this.time); $('#bTop').classList.toggle('warn', this.time <= 60 && this.time > 0);
-    if (this.quitArm > 0){ this.quitArm -= dt; if (this.quitArm <= 0) $('#bQuit').textContent = '離開對局'; }
-    if (this.time <= 0 && !this.finishing && !this.mv && this.wait <= 0 && this.phase === 'roll') this.checkEnd();
-    if (this.wait > 0){ this.wait -= dt*this.rate(); if (this.wait <= 0 && this.after){ const f = this.after; this.after = null; f(); } }
+    if (this.quitArm > 0){ this.quitArm -= dt; if (this.quitArm <= 0) $('#bQuit').textContent = this.mp === 'guest' ? '離開房間' : '離開對局'; }
+    if (!guest && this.time <= 0 && !this.finishing && !this.mv && this.wait <= 0 && this.phase === 'roll') this.checkEnd();
+    if (!guest && this.wait > 0){ this.wait -= dt*this.rate(); if (this.wait <= 0 && this.after){ const f = this.after; this.after = null; f(); } }
     if (this.mv){
       const m = this.mv, p = m.p;
-      if (this.rate() >= 8) while (m.path.length > 1){ const nx = m.path.shift(); this.stepDone(p, nx); m.from = nx; }   // 略過模式：一口氣走完，只播最後一步
+      const stp = idx=>{ if (m.mirror){ p.pos = idx; if (this.rate() <= 4) Sfx.tone(520 + (idx%4)*80, .07, 'triangle', .06); } else this.stepDone(p, idx); };
+      if (this.rate() >= 8) while (m.path.length > 1){ const nx = m.path.shift(); stp(nx); m.from = nx; }   // 略過模式：一口氣走完，只播最後一步
       m.q += dt*this.rate()/(m.path.length > 12 ? .09 : .26);
       const fromIdx = m.from, toIdx = m.path[0];
       const a = this.tilePos(fromIdx,p), b = this.tilePos(toIdx,p), q = Math.min(1, m.q);
       p.P.root.position.lerpVectors(a, b, q); p.P.root.position.y = .38 + Math.sin(q*Math.PI)*Math.min(14, 1.6 + Math.max(0, a.distanceTo(b)-9)*.5); this.face(p, toIdx);
-      if (q >= 1){ this.stepDone(p, toIdx); m.from = toIdx; m.path.shift(); m.q = 0; this.focus(p);
-        if (!m.path.length){ this.mv = null; p.P.root.position.copy(this.tilePos(toIdx,p)); burst(this.tilePos(toIdx).setY(1.5), PHEX[p.idx], 20, 5, .7); this.land(p); } }
+      if (q >= 1){ stp(toIdx); m.from = toIdx; m.path.shift(); m.q = 0; this.focus(p);
+        if (!m.path.length){ this.mv = null; p.P.root.position.copy(this.tilePos(toIdx,p)); burst(this.tilePos(toIdx).setY(1.5), PHEX[p.idx], 20, 5, .7); if (!m.mirror) this.land(p); } }
     }
     (this.orbs||[]).forEach(o=>{ o.born = Math.min(1, o.born + dt*2.5); const s = o.born < 1 ? 1 - Math.pow(1-o.born,3) : 1; o.g.scale.setScalar(Math.max(.01, s)); o.g.position.y = 3.6 + Math.sin(t*2 + o.ph)*.4; o.g.children[0].rotation.y += dt*1.6; });
     // 棋子待機動畫
@@ -3368,11 +3521,155 @@ const isModalOpen = () => ['boardEnd','rulesModal','tileModal'].some(id=>$('#'+i
 $('#charGrid').addEventListener('click', e=>{ const b = e.target.closest('[data-char]'); if (!b) return; Sfx.init(); Sfx.click(); Board.choice = b.dataset.char; Board.renderChars(); });
 $('#btnBoardGo').addEventListener('click', ()=>{ Sfx.init(); Board.start(Board.choice); });
 $('#btnBoard').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Board.open(); });
-$('#btnBoardBack').addEventListener('click', ()=>{ Sfx.click(); Board.exit(); });
-$('#btnBoardAgain').addEventListener('click', ()=>{ Sfx.click(); Board.claim(); Board.renderChars(); closeModal('boardEnd'); Board.start(Board.choice); });
+$('#btnBoardBack').addEventListener('click', ()=>{ Sfx.click(); const mp = Board.mp; Board.exit(); if (mp) Net.leave(); });
+$('#btnBoardAgain').addEventListener('click', ()=>{ Sfx.click();
+  if (Board.mp){ const host = Board.mp === 'host'; Board.exit(); if (!Net.role){ toast('房間已經關閉了','bad'); return; } if (host){ Net.inGame = false; Net.all({ t:'lobby' }); Net.sendRoster(); } Gate.open(4); return; }
+  Board.claim(); Board.renderChars(); closeModal('boardEnd'); Board.start(Board.choice); });
 $('#bSpeed').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Board.cycleSpd(); });
 Board.syncSpd();
-$('#bQuit').addEventListener('click', ()=>{ Sfx.click(); if (Board.quitArm > 0){ Board.quitArm = 0; Board.finishing = true; Board.results(); } else { Board.quitArm = 3; $('#bQuit').textContent = '⚠️ 扣 30%，再按確認'; toast('⚠️ 時間還沒到就結算，富翁積分會扣 30%','bad'); } });
+$('#bQuit').addEventListener('click', ()=>{ Sfx.click(); const g = Board.mp === 'guest';
+  if (Board.quitArm > 0){ Board.quitArm = 0;
+    if (g){ Net.leave(); Board.exit(); toast('你已離開多人對局，你的棋子由 AI 接手','bad'); return; }
+    Board.finishing = true; Board.results(); }
+  else { Board.quitArm = 3; $('#bQuit').textContent = g ? '⚠️ 離開房間？再按確認' : Board.mp ? '⚠️ 全員扣 30%，再按確認' : '⚠️ 扣 30%，再按確認';
+    toast(g ? '⚠️ 離開後你的棋子會由 AI 代打，這局不會得到積分' : Board.mp ? '⚠️ 你是房主，提前結算會讓所有人的積分扣 30%' : '⚠️ 時間還沒到就結算，富翁積分會扣 30%','bad'); } });
+
+
+/* =========================================================
+   多人連線：點對點（PeerJS），房主主控遊戲邏輯，同時最多 5 人
+   本機測試可加 ?net=bc 改用 BroadcastChannel（同一個瀏覽器的多個分頁）
+   ========================================================= */
+function escHtml(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]); }
+function safeHtml(h){ const t = document.createElement('template'); t.innerHTML = String(h == null ? '' : h);
+  t.content.querySelectorAll('script,iframe,object,embed,link,style,meta,form,base,svg,math').forEach(n=>n.remove());
+  t.content.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{ if (/^on/i.test(a.name) || a.name === 'src' || a.name === 'href' || a.name === 'srcset' || a.name === 'action' || /javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
+  return t.innerHTML; }
+function mkLink(id, sendRaw, closeRaw){
+  const L = { id, open:true, seen:Date.now(), _d:null, _c:null,
+    send(d){ if (L.open) try { sendRaw(d); } catch(e){} },
+    onData(f){ L._d = f; }, onClose(f){ L._c = f; },
+    recv(d){ L.seen = Date.now(); if (d && d.t === 'ping') return; if (L._d) try { L._d(d); } catch(e){ console.error(e); } },
+    drop(){ if (!L.open) return; L.open = false; if (L._c) L._c(); },
+    close(){ try { closeRaw && closeRaw(); } catch(e){} L.drop(); } };
+  return L; }
+const Net = {
+  kind: /[?&]net=bc(?:&|$)/.test(location.search) ? 'bc' : 'peer',
+  role:null, code:'', id:'', links:{}, roster:[], ai:2, inGame:false, hostLink:null, peer:null, bc:null, bcId:'', bcLinks:{}, gen:0,
+  PREFIX:'lumina-polis-',
+  newCode(){ const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let k=0;k<5;k++) c += A[Math.floor(Math.random()*A.length)]; return c; },
+  clean(n){ return String(n || '').replace(/[<>&"'`\\]/g,'').trim().slice(0,12) || '玩家'; },
+  lib(){ if (this.kind === 'bc') return Promise.resolve();
+    if (window.Peer) return Promise.resolve();
+    return new Promise((res, rej)=>{ const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; sc.async = true;
+      sc.onload = ()=>window.Peer ? res() : rej(new Error('lib')); sc.onerror = ()=>rej(new Error('lib')); document.head.appendChild(sc); }); },
+  // ---- BroadcastChannel 傳輸（本機測試用）----
+  bcOpen(){ if (this.bc) return; this.bcId = 'b' + Math.random().toString(36).slice(2,9); this.bc = new BroadcastChannel('lumina-net'); this.bc.onmessage = e=>this.bcMsg(e.data || {}); },
+  bcPost(m){ try { this.bc && this.bc.postMessage(Object.assign({ c:this.code, f:this.bcId }, m)); } catch(e){} },
+  bcMsg(m){
+    if (m.c !== this.code) return;
+    if (this.role === 'host'){
+      if (m.to !== 'H') return;
+      if (m.k === 'hi' && !this.bcLinks[m.f]){ const f = m.f; const L = mkLink(f, d=>this.bcPost({ to:f, k:'d', d }), ()=>this.bcPost({ to:f, k:'bye' })); this.bcLinks[f] = L; L.onClose(()=>{ delete this.bcLinks[f]; }); this.bcPost({ to:f, k:'ok' }); this.hNew(L); }
+      else if (m.k === 'd' && this.bcLinks[m.f]) this.bcLinks[m.f].recv(m.d);
+      else if (m.k === 'bye' && this.bcLinks[m.f]) this.bcLinks[m.f].drop();
+    } else if (this.role === 'guest'){
+      if (m.to !== this.bcId) return;
+      if (m.k === 'ok' && this._bcWait){ const w = this._bcWait; this._bcWait = null; w(); }
+      else if (m.k === 'd' && this.hostLink) this.hostLink.recv(m.d);
+      else if (m.k === 'bye' && this.hostLink) this.hostLink.drop();
+    } },
+  // ---- 房主 ----
+  host(prof){
+    this.leave(true); this.role = 'host'; this.code = this.newCode(); this.id = 'H'; this.inGame = false; this.ai = 2; const g = ++this.gen;
+    this.roster = [{ id:'H', name:this.clean(prof.name), char:prof.char, host:1 }];
+    return this.lib().then(()=>new Promise((res, rej)=>{
+      if (g !== this.gen) return rej(new Error('cancel'));
+      if (this.kind === 'bc'){ this.bcOpen(); return res(); }
+      let ok = false, tries = 0;
+      const open = ()=>{ let pr; try { pr = this.peer = new Peer(this.PREFIX + this.code.toLowerCase(), { debug:0 }); } catch(e){ return rej(new Error('net')); }
+        const to = setTimeout(()=>{ if (!ok){ rej(new Error('timeout')); } }, 15000);
+        pr.on('open', ()=>{ ok = true; clearTimeout(to); res(); });
+        pr.on('connection', c=>{ c.on('open', ()=>{ const L = mkLink(c.peer, d=>c.send(d), ()=>c.close()); c.on('data', d=>L.recv(d)); c.on('close', ()=>L.drop()); c.on('error', ()=>L.drop()); this.hNew(L); }); });
+        pr.on('disconnected', ()=>{ if (this.peer === pr && !pr.destroyed) try { pr.reconnect(); } catch(e){} });
+        pr.on('error', e=>{ if (ok) return console.warn('peer', e && e.type); clearTimeout(to);
+          if (e && e.type === 'unavailable-id' && ++tries < 4){ try { pr.destroy(); } catch(x){} this.code = this.newCode(); return open(); }
+          rej(new Error(e && /browser-incompatible|webrtc/.test(e.type) ? 'net' : 'net')); }); };
+      open(); }));
+  },
+  hNew(L){
+    L.onData(d=>this.hData(L, d)); L.onClose(()=>this.hDrop(L));
+  },
+  hData(L, d){
+    if (!d || typeof d !== 'object') return;
+    if (d.t === 'hello'){
+      if (this.links[L.id]) return;
+      if (this.inGame){ L.send({ t:'busy' }); return setTimeout(()=>L.close(), 400); }
+      if (this.roster.length >= MP_MAX){ L.send({ t:'full', max:MP_MAX }); return setTimeout(()=>L.close(), 400); }
+      this.links[L.id] = L; this.roster.push({ id:L.id, name:this.clean(d.name), char: CIT[d.char] ? d.char : 'arch' });
+      if (this.roster.length + this.ai > MP_MAX) this.ai = MP_MAX - this.roster.length;
+      L.send({ t:'welcome', id:L.id, code:this.code }); this.sendRoster(); Sfx.choice(); toast(`👋 ${this.clean(d.name)} 加入了房間（${this.roster.length} / ${MP_MAX}）`,'gold'); Gate.renderLobby(); return; }
+    if (!this.links[L.id]) return;
+    if (d.t === 'act') return Board.onAct(L.id, d);
+    if (d.t === 'leave') return L.close();
+  },
+  hDrop(L){
+    if (!this.links[L.id]) return; delete this.links[L.id];
+    const r = this.roster.find(x=>x.id === L.id); this.roster = this.roster.filter(x=>x.id !== L.id);
+    if (this.inGame && Board.active && Board.mp === 'host') Board.peerLost(L.id);
+    else if (r) toast(`🚪 ${r.name} 離開了房間`);
+    this.sendRoster(); if ($('#gateModal').classList.contains('open')) Gate.renderLobby();
+  },
+  sendRoster(){ if (this.role !== 'host') return; this.all({ t:'roster', list:this.roster.map(r=>({ id:r.id, name:r.name, char:r.char, host:r.host ? 1 : 0 })), ai:this.ai, code:this.code, game:this.inGame ? 1 : 0 }); },
+  all(d){ Object.values(this.links).forEach(L=>L.send(d)); },
+  to(id, d){ const L = this.links[id]; if (L) L.send(d); },
+  // ---- 加入者 ----
+  join(code, prof){
+    this.leave(true); this.role = 'guest'; this.code = code; this.id = ''; this.roster = []; const g = ++this.gen;
+    return this.lib().then(()=>new Promise((res, rej)=>{
+      if (g !== this.gen) return rej(new Error('cancel'));
+      let settled = false; const fail = e=>{ if (settled) return; settled = true; clearTimeout(to); rej(new Error(e)); };
+      const to = setTimeout(()=>fail(this.kind === 'bc' ? 'nf' : 'timeout'), this.kind === 'bc' ? 2500 : 20000);
+      const attach = L=>{ this.hostLink = L; L.onData(d=>{ if (d && (d.t === 'full' || d.t === 'busy')) return fail(d.t); if (d && d.t === 'welcome' && !settled){ settled = true; clearTimeout(to); res(); } this.gData(d); }); L.onClose(()=>{ if (!settled) fail('nf'); else this.gLost(); }); L.send({ t:'hello', name:prof.name, char:prof.char, v:1 }); };
+      if (this.kind === 'bc'){ this.bcOpen(); this._bcWait = ()=>attach(mkLink('H', d=>this.bcPost({ to:'H', k:'d', d }), ()=>this.bcPost({ to:'H', k:'bye' }))); this.bcPost({ to:'H', k:'hi' }); return; }
+      let pr; try { pr = this.peer = new Peer({ debug:0 }); } catch(e){ return fail('net'); }
+      pr.on('open', ()=>{ const c = pr.connect(this.PREFIX + code.toLowerCase(), { reliable:true });
+        c.on('open', ()=>{ const L = mkLink('H', d=>c.send(d), ()=>c.close()); c.on('data', d=>L.recv(d)); c.on('close', ()=>L.drop()); c.on('error', ()=>L.drop()); attach(L); }); });
+      pr.on('error', e=>{ if (!settled) fail(e && e.type === 'peer-unavailable' ? 'nf' : 'net'); else console.warn('peer', e && e.type); });
+    }));
+  },
+  send(d){ if (this.hostLink) this.hostLink.send(d); },
+  gData(d){
+    if (!d || typeof d !== 'object') return;
+    if (d.t === 'welcome'){ this.id = d.id; this.code = d.code || this.code; Sfx.choice(); Gate.renderLobby(); return; }
+    if (d.t === 'roster'){ this.roster = Array.isArray(d.list) ? d.list.slice(0, MP_MAX) : []; this.ai = +d.ai || 0; if ($('#gateModal').classList.contains('open')) Gate.renderLobby(); return; }
+    if (d.t === 'start'){ if (!d.spec || !Array.isArray(d.spec.players)) return; return Gate.mpLaunch(d.spec, 'guest'); }
+    if (d.t === 'lobby'){ if (Board.active) toast('👥 房主回到房間了，按「回到房間」就能一起再玩一局','gold'); else if ($('#gateModal').classList.contains('open')) Gate.renderLobby(); return; }
+    if (d.t === 'close'){ this.gLost('🏠 房主已解散房間'); return; }
+    Board.gRecv(d);
+  },
+  gLost(msg){
+    if (this.role !== 'guest') return; const m = msg || '📴 和房主的連線中斷了'; this.leave(true);
+    if (Board.active && Board.mp === 'guest' && !Board.finishing){ Board.exit(); toast(m + '，對局結束','bad'); }
+    else toast(m,'bad');
+    if ($('#gateModal').classList.contains('open')){ Gate.renderLobby(); Gate.mpStatus('⚠️ ' + m, true); }
+  },
+  leave(silent){
+    ++this.gen;
+    if (this.role === 'host') this.all({ t:'close' }); else if (this.role === 'guest' && this.hostLink) this.hostLink.send({ t:'leave' });
+    const links = Object.values(this.links), hl = this.hostLink; this.links = {}; this.hostLink = null; this.role = null;
+    setTimeout(()=>{ links.forEach(L=>{ try { L.close(); } catch(e){} }); if (hl) try { hl.close(); } catch(e){} }, 150);
+    const pr = this.peer; this.peer = null; if (pr) setTimeout(()=>{ try { pr.destroy(); } catch(e){} }, 300);
+    this.bcLinks = {}; this._bcWait = null; if (this.bc){ const b = this.bc; this.bc = null; setTimeout(()=>{ try { b.close(); } catch(e){} }, 300); }
+    this.code = ''; this.id = ''; this.roster = []; this.inGame = false;
+  }
+};
+// 心跳：每 2 秒互相 ping，超過 15 秒沒消息就視為斷線
+setInterval(()=>{ if (!Net.role) return; const now = Date.now(), ls = Net.role === 'host' ? Object.values(Net.links) : (Net.hostLink ? [Net.hostLink] : []);
+  ls.forEach(L=>{ L.send({ t:'ping' }); if (now - L.seen > 15000) L.drop(); }); }, 2000);
+// 房主切到背景分頁時 requestAnimationFrame 會停，改用計時器繼續推進對局
+let netTick = performance.now();
+setInterval(()=>{ const now = performance.now(); if (document.hidden && Board.active && Board.mp === 'host'){ const dt = Math.min(1.2, (now - netTick)/1000); try { Board.update(dt, now/1000); } catch(e){} } netTick = now; }, 250);
+window.addEventListener('pagehide', ()=>{ if (Net.role) Net.leave(true); });
 
 /* 啟動 */
 renderCityGrid(); renderDiff(); bootPreview(); syncContinue(); setTimeout(()=>{ Gate.open(1); ctrl.auto = true; syncAutoBtn(); }, 0);
@@ -3380,7 +3677,7 @@ if (window.innerWidth > 640) $('#metrics').classList.remove('collapsed');
 computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
 requestAnimationFrame(loop);
-window.__mk = makeCitizen; window.__scene = scene;
+window.__mk = makeCitizen; window.__scene = scene; window.__net = Net;
 
 /* =========================================================
    開場：登入 → 選角色 → 選模式（資料只存在本機）
@@ -3402,8 +3699,9 @@ const Gate = {
   go(n){
     this.step = n;
     document.querySelectorAll('#gateModal .gate-pane').forEach(p=>p.hidden = +p.dataset.p !== n);
-    document.querySelectorAll('#gateSteps span').forEach(s=>{ const k = +s.dataset.s; s.classList.toggle('on', k === n); s.classList.toggle('done', k < n); });
+    const v = Math.min(n, 3); document.querySelectorAll('#gateSteps span').forEach(s=>{ const k = +s.dataset.s; s.classList.toggle('on', k === v); s.classList.toggle('done', k < v); });
     if (n === 1) this.renderLogin(); if (n === 2) this.renderChars(); else this.stopPreview(); if (n === 3) this.renderModes();
+    if (n === 4){ this.renderLobby(); if (this.pendRoom && !Net.role){ const c = this.pendRoom; this.pendRoom = ''; $('#mpCode').value = c; setTimeout(()=>this.mpJoin(c), 150); } }
   },
   renderLogin(){
     const p = this.prof, has = !!p.name;
@@ -3461,7 +3759,55 @@ const Gate = {
       cards.push(`<button class="gate-mode hot" data-mode="continue"><span class="mi">▶️</span><b>繼續上次的城市</b><small>${c.icon} ${c.name}・第 ${sv.S.round} 回合・${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</small><span class="tag">接續進度</span></button>`); }
     cards.push(`<button class="gate-mode ${sv?'':'hot'}" data-mode="city"><span class="mi">🏙️</span><b>城市經營</b><small>選城市與難度，建設浮島、培養市民、抵禦外星掠奪，跟著劇情走向不同結局。每回合 20 分鐘。</small><span class="tag">${sv ? '開新城市（會覆蓋存檔）' : '主線劇情'}</span></button>`);
     cards.push(`<button class="gate-mode" data-mode="board"><span class="mi">🎲</span><b>環島富翁</b><small>以${C0.name}當棋子，和兩位不同個性的 AI 繞三圈棋盤對戰 10 分鐘，積分可以換成城市資源。</small><span class="tag">快速對局</span></button>`);
+    const inv = this.pendRoom;
+    cards.push(`<button class="gate-mode ${inv?'hot':''}" data-mode="mp"><span class="mi">👥</span><b>多人共玩</b><small>開一個房間或輸入代碼加入，最多 ${MP_MAX} 人同時連線玩環島富翁，空位可以用 AI 補上。</small><span class="tag">${inv ? `朋友邀請你加入 ${inv}` : `最多 ${MP_MAX} 人・好友對戰`}</span></button>`);
     $('#gateModes').innerHTML = cards.join('');
+  },
+  // ---- 多人大廳 ----
+  pendRoom: ((location.search.match(/[?&]room=([A-Za-z0-9]{5})(?:&|$)/) || [])[1] || '').toUpperCase(),
+  mpStatus(t, bad){ const e = $('#mpStatus'); e.innerHTML = t || ''; e.classList.toggle('bad', !!bad); const e2 = $('#mpPickStatus'); e2.innerHTML = Net.role ? '' : (t || ''); e2.classList.toggle('bad', !!bad); },
+  renderLobby(){
+    const inRoom = !!Net.role && !!Net.code && (Net.role === 'host' || Net.id);
+    $('#mpPick').hidden = inRoom; $('#mpRoom').hidden = !inRoom; $('#mpStart').hidden = !(inRoom && Net.role === 'host');
+    $('#mpBack').textContent = inRoom ? '🚪 離開房間' : '← 返回';
+    if (!inRoom) return;
+    $('#mpCodeShow').textContent = Net.code;
+    const hum = Net.roster, ai = Net.ai, tot = hum.length + ai, sl = [];
+    hum.forEach(r=>{ const C0 = CIT[r.char] || CIT.arch; sl.push(`<div class="mp-slot on ${r.id===Net.id?'me':''}"><span class="av">${C0.icon}</span><span class="nm"><b>${escHtml(r.name)}</b><small>${r.host?'👑 房主・':''}${C0.name}${r.id===Net.id?'・你':''}</small></span></div>`); });
+    for (let k=0;k<ai;k++) sl.push(`<div class="mp-slot ai"><span class="av">🤖</span><span class="nm"><b>AI 補位</b><small>個性隨機</small></span></div>`);
+    while (sl.length < MP_MAX) sl.push(`<div class="mp-slot empty"><span class="av">＋</span><span class="nm"><b>空位</b><small>等待加入…</small></span></div>`);
+    $('#mpSlots').innerHTML = sl.join('');
+    $('#mpAi').innerHTML = Net.role === 'host'
+      ? `<span>🤖 AI 補位</span><button class="btn ghost sm" data-ai="-1" ${ai<=0?'disabled':''}>－</button><b>${ai}</b><button class="btn ghost sm" data-ai="1" ${tot>=MP_MAX?'disabled':''}>＋</button><small>目前 ${tot} / ${MP_MAX} 人</small>`
+      : `<span>🤖 AI 補位 <b>${ai}</b> 位（由房主設定）</span><small>目前 ${tot} / ${MP_MAX} 人</small>`;
+    $('#mpStart').disabled = tot < 2;
+    if (Net.role === 'host') this.mpStatus(tot < 2 ? '至少要 2 位玩家（真人或 AI）才能開始。' : hum.length >= MP_MAX ? `房間已滿 ${MP_MAX} 人，可以開始對局了！` : `把代碼 <b>${Net.code}</b> 或邀請連結傳給朋友。房間最多 ${MP_MAX} 人，滿了之後其他人會無法加入。`);
+    else this.mpStatus('✅ 已加入房間，等待房主開始對局…');
+  },
+  mpProfile(){ return { name: this.prof.name || ('訪客' + Math.floor(Math.random()*90+10)), char: this.prof.char }; },
+  mpErr(e){ const M = { lib:'無法載入連線元件，請確認網路後再試一次。', nf:'找不到這個房間，請確認代碼是否正確，或房主是否還在房間裡。', full:`房間已滿（最多 ${MP_MAX} 人同時連線），請房主開新房間或稍後再試。`, busy:'這個房間正在對局中，請等這局結束後再加入。', net:'連線失敗，可能是網路環境擋住了點對點連線（例如公司或學校網路），可以換手機熱點再試。', timeout:'連線逾時，請再試一次。', csp:'目前的頁面不允許連線（請改用 GitHub Pages 網址開啟遊戲）。' };
+    Net.leave(true); this.renderLobby(); this.mpStatus('⚠️ ' + (M[e] || M.net), true); Sfx.fail(); },
+  mpCreate(){ Sfx.init(); Sfx.click(); this.mpStatus('🏠 建立房間中…'); $('#mpCreate').disabled = true;
+    Net.host(this.mpProfile()).then(()=>{ $('#mpCreate').disabled = false; Sfx.choice(); this.renderLobby(); }).catch(e=>{ $('#mpCreate').disabled = false; this.mpErr(e && e.message || e); }); },
+  mpJoin(code){ code = String(code || $('#mpCode').value).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if (code.length !== 5){ const i = $('#mpCode'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); this.mpStatus('請輸入 5 碼房間代碼', true); return; }
+    Sfx.init(); Sfx.click(); this.mpStatus('🔌 連線到房間 ' + code + '…'); $('#mpJoin').disabled = true;
+    Net.join(code, this.mpProfile()).then(()=>{ $('#mpJoin').disabled = false; }).catch(e=>{ $('#mpJoin').disabled = false; this.mpErr(e && e.message || e); }); },
+  mpStart(){
+    if (Net.role !== 'host') return; const hum = Net.roster, tot = hum.length + Net.ai; if (tot < 2) return;
+    const ROLE = { arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' };
+    const used = hum.map(r=>r.char), pool = CIT_ORDER.filter(k=>!used.includes(k)).sort(()=>Math.random()-.5), pers = Object.keys(PERS).sort(()=>Math.random()-.5);
+    const players = hum.map(r=>({ type:r.char, human:1, peer: r.host ? null : r.id, name:`${r.name}・${ROLE[r.char]}` }));
+    for (let k=0;k<Net.ai;k++){ const t = pool[k] || pick(CIT_ORDER); players.push({ type:t, human:0, peer:null, pers:pers[k%3], name:'AI・' + ROLE[t] }); }
+    Net.inGame = true; Sfx.choice();
+    players.forEach((p,k)=>{ if (p.peer) Net.to(p.peer, { t:'start', spec:{ me:k, players:players.map(q=>({ type:q.type, human:q.human, pers:q.pers || null, name:q.name, peer: q.peer ? 1 : null })) } }); });
+    this.mpLaunch({ me:0, players }, 'host');
+  },
+  mpLaunch(spec, role){
+    if (Board.active){ Board.claim(); Board.mp = null; Board.exit(); }
+    closeModal('boardEnd'); this.close();
+    if (readSave()){ loadGame(); S.leaderName = this.prof.name || S.leaderName || ''; } else $('#btnStart').click();
+    setTimeout(()=>{ if (Tutorial.active) Tutorial.finish(false); closeModal('tileModal'); Board.start(spec.players[spec.me].type, { mp:role, me:spec.me, players:spec.players }); if (role === 'host') Board.dirty(); }, 120);
   },
   apply(){ // 新城市開局時套用角色特長
     if (!S) return; S.leader = this.prof.char; S.leaderName = this.prof.name || '';
@@ -3470,6 +3816,7 @@ const Gate = {
   },
   mode(m){
     Sfx.init(); Sfx.choice(); Board.choice = this.prof.char;
+    if (m === 'mp'){ this.go(4); return; }
     if (m === 'continue'){ this.close(); if (loadGame()){ if (!S.leader){ S.leader = this.prof.char; } S.leaderName = this.prof.name || S.leaderName || ''; $('#cityName').textContent = cityTitle(CITIES[S.city]); } return; }
     if (m === 'city'){ this.close(); renderCityGrid(); renderDiff(); syncContinue(); openModal('startModal'); return; }
     if (m === 'board'){ this.close();
@@ -3486,6 +3833,16 @@ $('#gateChars').addEventListener('click', e=>{ const b = e.target.closest('[data
 document.querySelectorAll('#gateModal [data-gate]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Gate.go(+b.dataset.gate); }));
 $('#gateModes').addEventListener('click', e=>{ const b = e.target.closest('[data-mode]'); if (b) Gate.mode(b.dataset.mode); });
 $('#gateRules').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openModal('rulesModal'); });
+$('#mpCreate').addEventListener('click', ()=>Gate.mpCreate());
+$('#mpJoin').addEventListener('click', ()=>Gate.mpJoin());
+$('#mpCode').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); Gate.mpJoin(); } });
+$('#mpCode').addEventListener('input', e=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5); });
+$('#mpStart').addEventListener('click', ()=>Gate.mpStart());
+$('#mpBack').addEventListener('click', ()=>{ Sfx.click(); if (Net.role){ Net.leave(); Gate.renderLobby(); Gate.mpStatus('已離開房間。'); } else Gate.go(3); });
+$('#mpAi').addEventListener('click', e=>{ const b = e.target.closest('[data-ai]'); if (!b || b.disabled || Net.role !== 'host') return; Sfx.click(); Net.ai = Math.max(0, Math.min(MP_MAX - Net.roster.length, Net.ai + +b.dataset.ai)); Net.sendRoster(); Gate.renderLobby(); });
+$('#mpCopy').addEventListener('click', ()=>{ Sfx.click(); const url = location.origin + location.pathname + '?room=' + Net.code;
+  const ok = ()=>toast('📋 已複製邀請連結，傳給朋友就能直接加入','gold'), fb = ()=>{ try { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); } catch(e){ toast('邀請連結：' + url); } };
+  try { navigator.clipboard.writeText(url).then(ok, fb); } catch(e){ fb(); } });
 $('#btnStartBack').addEventListener('click', ()=>{ Sfx.click(); closeModal('startModal'); Gate.open(3); });
 $('#btnToGate').addEventListener('click', ()=>{ Sfx.click(); saveGame(true); closeModal('rulesModal'); resetToStart(); });
 
