@@ -11,6 +11,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&display=swap">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <style>
 /* 版面概念：全螢幕 3D 浮島為舞台，毛玻璃 HUD 貼齊四邊，底部塢站展開經營面板 */
 :root{
@@ -29,6 +35,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 #scene{position:absolute;inset:0;touch-action:none;cursor:grab}
 #scene.dragging{cursor:grabbing}
 #scene canvas{display:block;width:100%;height:100%}
+#scene::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(4,18,28,.38) 100%)}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 button:disabled{cursor:not-allowed;opacity:.45}
@@ -1005,60 +1012,114 @@ function makeHolo(type){
 }
 
 /* ---------------- 3D 市民角色 ---------------- */
+/* ---------------- 市民角色：Q 版比例、表情、髮型與職業配件 ---------------- */
+const EYE_M = new THREE.MeshBasicMaterial({ color:0x1b1f2a }), EYE_HI = new THREE.MeshBasicMaterial({ color:0xffffff });
+const BLUSH_M = new THREE.MeshBasicMaterial({ color:0xff8a9a, transparent:true, opacity:.55, depthWrite:false });
+const MOUTH_M = new THREE.MeshBasicMaterial({ color:0x8a3b3b });
+function face(head, r){
+  const z = r*.9;
+  [-1,1].forEach(sx=>{
+    const e = new THREE.Mesh(new THREE.SphereGeometry(r*.13,10,8), EYE_M); e.scale.set(1,1.25,.6); e.position.set(sx*r*.34, r*.06, z); head.add(e);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(r*.045,6,5), EYE_HI); h.position.set(sx*r*.34 + r*.04, r*.12, z + r*.06); head.add(h);
+    const b = new THREE.Mesh(new THREE.CircleGeometry(r*.12,12), BLUSH_M); b.position.set(sx*r*.55, -r*.18, r*.8); b.rotation.y = sx*.6; head.add(b);
+  });
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r*.12,r*.025,6,12,Math.PI), MOUTH_M); m.position.set(0,-r*.3,r*.93); m.rotation.z = Math.PI; head.add(m);
+}
+function hairStyle(head, r, style, hair){
+  const cap = (tl=.55)=>{ const c = new THREE.Mesh(new THREE.SphereGeometry(r*1.06,20,14,0,Math.PI*2,0,Math.PI*tl), hair); c.rotation.x = -.18; head.add(c); return c; };
+  if (style==='short'){ cap(.5); const f = new THREE.Mesh(new THREE.SphereGeometry(r*.5,12,8), hair); f.scale.set(1.6,.5,.8); f.position.set(r*.15,r*.72,r*.55); head.add(f); }
+  else if (style==='slick'){ cap(.48); const f = new THREE.Mesh(new THREE.SphereGeometry(r*.55,12,8), hair); f.scale.set(1.5,.45,1); f.position.set(-r*.2,r*.82,r*.3); f.rotation.z = .25; head.add(f); }
+  else if (style==='bun'){ cap(.52); const b = new THREE.Mesh(new THREE.SphereGeometry(r*.42,14,10), hair); b.position.set(0,r*.75,-r*.62); head.add(b); const t = new THREE.Mesh(new THREE.TorusGeometry(r*.3,r*.06,6,16), M(0x8a5a3a)); t.position.set(0,r*.62,-r*.5); t.rotation.x = 1.1; head.add(t); }
+  else if (style==='spiky'){ cap(.5); for (let i=0;i<7;i++){ const a = i/7*Math.PI*2; const sp = new THREE.Mesh(new THREE.ConeGeometry(r*.2,r*.6,6), hair); sp.position.set(Math.cos(a)*r*.55, r*.85, Math.sin(a)*r*.55 - r*.1); sp.rotation.set(Math.sin(a)*.6, 0, -Math.cos(a)*.6); head.add(sp); } }
+}
 function humanoid(o){
   const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
-  const skin=M(o.skin||0xf1c9a5), shirt=M(o.shirt), pants=M(o.pants), hair=M(o.hair), shoe=M(o.shoes||0x222222);
-  const leg=x=>{ const p=new THREE.Group(); p.position.set(x,1,0); p.add(mesh(new THREE.BoxGeometry(.28,.9,.3),pants,0,-.45,0,false)); p.add(mesh(new THREE.BoxGeometry(.3,.16,.44),shoe,0,-.92,.06,false)); body.add(p); return p; };
-  const arm=x=>{ const p=new THREE.Group(); p.position.set(x,1.85,0); p.add(mesh(new THREE.BoxGeometry(.2,.78,.22),shirt,0,-.38,0,false)); p.add(mesh(new THREE.SphereGeometry(.1,8,6),skin,0,-.8,0,false)); body.add(p); return p; };
+  const skin=M(o.skin||0xf6cfad,{roughness:.55}), shirt=M(o.shirt,{roughness:.6}), pants=M(o.pants,{roughness:.65}), hair=M(o.hair,{roughness:.45, metalness:.05}), shoe=M(o.shoes||0x2a2a2a,{roughness:.4});
+  const leg=x=>{ const p=new THREE.Group(); p.position.set(x,1,0);
+    p.add(mesh(new THREE.CylinderGeometry(.14,.12,.8,12),pants,0,-.42,0,false));
+    const sh = mesh(new THREE.SphereGeometry(.16,12,10),shoe,0,-.86,.07,false); sh.scale.set(1,.65,1.5); p.add(sh); body.add(p); return p; };
+  const arm=x=>{ const p=new THREE.Group(); p.position.set(x,1.83,0);
+    p.add(mesh(new THREE.SphereGeometry(.13,10,8),shirt,0,0,0,false));
+    p.add(mesh(new THREE.CylinderGeometry(.1,.085,.66,10),shirt,0,-.36,0,false));
+    p.add(mesh(new THREE.SphereGeometry(.105,10,8),skin,0,-.74,0,false)); body.add(p); return p; };
   const legL=leg(-.17), legR=leg(.17);
-  body.add(mesh(new THREE.BoxGeometry(.72,.92,.42),shirt,0,1.45,0,false));
-  const head=mesh(new THREE.SphereGeometry(.28,16,12),skin,0,2.18,0,false); body.add(head);
-  body.add(mesh(new THREE.SphereGeometry(.3,16,12,0,Math.PI*2,0,Math.PI*.55),hair,0,2.22,-.02,false));
-  const armL=arm(-.47), armR=arm(.47);
-  return { root, body, legL, legR, armL, armR, head };
+  const torso = mesh(new THREE.CylinderGeometry(.33,.3,.86,16),shirt,0,1.44,0,false); body.add(torso);
+  const hip = mesh(new THREE.SphereGeometry(.3,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),pants,0,1.02,0,false); body.add(hip);
+  const shoulder = mesh(new THREE.SphereGeometry(.33,16,8,0,Math.PI*2,0,Math.PI/2),shirt,0,1.86,0,false); shoulder.scale.y = .45; body.add(shoulder);
+  body.add(mesh(new THREE.CylinderGeometry(.1,.11,.16,10),skin,0,1.98,0,false));
+  const r = .38, head = new THREE.Group(); head.position.set(0,2.36,0); body.add(head);
+  head.add(mesh(new THREE.SphereGeometry(r,22,16),skin,0,0,0,false));
+  [-1,1].forEach(sx=>head.add(mesh(new THREE.SphereGeometry(r*.18,8,6),skin,sx*r*.98,0,0,false)));
+  face(head, r); hairStyle(head, r, o.style||'short', hair);
+  const armL=arm(-.45), armR=arm(.45);
+  return { root, body, legL, legR, armL, armR, head, torso, shirt, r };
 }
 function makeCitizen(type){
   let P, extra = {};
+  const glowM = (c,i=2)=>M(c,{emissive:c,emissiveIntensity:i});
   if (type==='arch'){
-    P = humanoid({ shirt:0x2fbf71, pants:0x2b5d3f, hair:0x3b2a1f });
-    const bp = new THREE.Mesh(new THREE.PlaneGeometry(.75,.52), new THREE.MeshBasicMaterial({ color:0x7ff7ff, transparent:true, opacity:.85, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false }));
-    bp.position.set(0,1.62,.5); bp.rotation.x = -.9; P.body.add(bp); const s=glowSprite(0x5ad8ff,1.4,.6); s.position.copy(bp.position); P.body.add(s);
+    P = humanoid({ shirt:0x2fbf71, pants:0x2b5d3f, hair:0x5a3a24, style:'short' });
+    // 安全帽＋葉片徽章、反光背心、全息藍圖
+    const hat = mesh(new THREE.SphereGeometry(P.r*1.12,20,12,0,Math.PI*2,0,Math.PI*.5), M(0xf4f7f2,{roughness:.3}), 0,P.r*.12,0,false); P.head.add(hat);
+    const brim = mesh(new THREE.CylinderGeometry(P.r*1.2,P.r*1.24,.05,24), M(0xf4f7f2,{roughness:.3}), 0,P.r*.14,P.r*.08,false); P.head.add(brim);
+    const leaf = mesh(new THREE.SphereGeometry(.09,10,8), glowM(0x62e6a4,1.6), 0,P.r*.75,P.r*.85,false); leaf.scale.set(1,1.6,.4); P.head.add(leaf);
+    const vest = M(0xffc94a,{roughness:.5}); [-1,1].forEach(sx=>{ const v = mesh(new THREE.BoxGeometry(.2,.78,.08), vest, sx*.17,1.46,.29,false); P.body.add(v); P.body.add(mesh(new THREE.BoxGeometry(.21,.06,.09), glowM(0xffffff,1.2), sx*.17,1.34,.3,false)); });
+    const bp = new THREE.Mesh(new THREE.PlaneGeometry(.8,.55), new THREE.MeshBasicMaterial({ color:0x7ff7ff, transparent:true, opacity:.85, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false }));
+    bp.position.set(0,1.62,.62); bp.rotation.x = -.9; P.body.add(bp); const s=glowSprite(0x5ad8ff,1.5,.6); s.position.copy(bp.position); P.body.add(s);
     P.armL.rotation.x = P.armR.rotation.x = -1.0; extra.hold = true;
   } else if (type==='elite'){
-    P = humanoid({ shirt:0x1d2433, pants:0x151a24, hair:0x111111, shoes:0x0a0a0a });
-    P.body.add(mesh(new THREE.BoxGeometry(.52,.1,.06), M(0x62dcff,{emissive:0x62dcff,emissiveIntensity:2}), 0,2.22,.27,false));
-    P.body.add(mesh(new THREE.BoxGeometry(.12,.3,.02), M(0xc0392b), 0,1.6,.22,false));
-    P.armR.add(mesh(new THREE.BoxGeometry(.14,.36,.52), M(0x5a3b22), 0,-1.02,0,false));
+    P = humanoid({ shirt:0x23304a, pants:0x161c2a, hair:0x15161a, shoes:0x0d0d0d, style:'slick' });
+    // 西裝領口、領帶、智慧眼鏡、公事包
+    P.body.add(mesh(new THREE.ConeGeometry(.16,.4,3), M(0xf4f6f8), 0,1.74,.27,false).rotateX(Math.PI).rotateY(Math.PI));
+    P.body.add(mesh(new THREE.BoxGeometry(.08,.42,.04), M(0xd23b4a,{roughness:.4}), 0,1.56,.32,false));
+    [-1,1].forEach(sx=>{ const l = mesh(new THREE.BoxGeometry(.1,.5,.05), M(0x1a2438), sx*.15,1.62,.3,false); l.rotation.z = sx*.35; P.body.add(l); });
+    const gl = mesh(new THREE.BoxGeometry(P.r*1.3,.09,.04), M(0x62dcff,{ emissive:0x62dcff, emissiveIntensity:.9, transparent:true, opacity:.75 }), 0,P.r*.08,P.r*.98,false); P.head.add(gl);
+    P.armR.add(mesh(new THREE.BoxGeometry(.14,.4,.56), M(0x5a3b22,{roughness:.4}), 0,-.98,0,false));
+    P.armR.add(mesh(new THREE.BoxGeometry(.04,.08,.2), M(0xd9b45a,{metalness:.8,roughness:.2}), 0,-.74,0,false));
   } else if (type==='elder'){
-    P = humanoid({ shirt:0xc9a27a, pants:0x6b5a4a, hair:0xdedee6, skin:0xe8bf9c });
-    P.body.add(mesh(new THREE.SphereGeometry(.16,12,10), M(0xdedee6), 0,2.44,-.2,false));
-    const cup = mesh(new THREE.CylinderGeometry(.1,.08,.16,10), M(0xfff2d0,{emissive:0xffb347,emissiveIntensity:1.4}), 0,1.36,.46,false); P.body.add(cup);
-    const s=glowSprite(0xffb347,1,.7); s.position.set(0,1.5,.46); P.body.add(s);
-    P.armL.rotation.x = P.armR.rotation.x = -.85; P.body.rotation.x = .12; extra.hold = true;
+    P = humanoid({ shirt:0xc9a27a, pants:0x6b5a4a, hair:0xe4e4ec, skin:0xeec3a0, style:'bun' });
+    // 圓框眼鏡、披肩、溫熱的茶杯
+    const fr = M(0x6b4a2a,{metalness:.4}); [-1,1].forEach(sx=>{ const g = mesh(new THREE.TorusGeometry(P.r*.17,.018,6,16), fr, sx*P.r*.34,P.r*.06,P.r*.97,false); P.head.add(g); });
+    P.head.add(mesh(new THREE.BoxGeometry(P.r*.2,.02,.02), fr, 0,P.r*.08,P.r*1.0,false));
+    const shawl = mesh(new THREE.TorusGeometry(.3,.09,8,20), M(0x9a3b3b,{roughness:.8}), 0,1.84,.02,false); shawl.rotation.x = Math.PI/2; shawl.scale.set(1.1,1,1); P.body.add(shawl);
+    const cup = mesh(new THREE.CylinderGeometry(.11,.08,.17,12), M(0xfff2d0,{emissive:0xffb347,emissiveIntensity:1.4}), 0,1.36,.52,false); P.body.add(cup);
+    const s=glowSprite(0xffb347,1.1,.7); s.position.set(0,1.52,.52); P.body.add(s);
+    P.armL.rotation.x = P.armR.rotation.x = -.85; P.body.rotation.x = .1; extra.hold = true;
   } else if (type==='drone'){
     const root=new THREE.Group(), body=new THREE.Group(); root.add(body); body.position.y=2.4;
-    body.add(mesh(new THREE.SphereGeometry(.6,24,16), M(0xeef4f6,{metalness:.6,roughness:.25}), 0,0,0,false));
-    const visor = mesh(new THREE.SphereGeometry(.62,24,8,-.9,1.8,1.25,.5), M(0x62dcff,{emissive:0x62dcff,emissiveIntensity:2}), 0,0,0,false); visor.rotation.y = 0; body.add(visor);
-    const ringR = mesh(new THREE.TorusGeometry(.62,.07,8,32), M(0x7ff7ff,{emissive:0x5ad8ff,emissiveIntensity:2.2}), 0,-.75,0,false); ringR.rotation.x = Math.PI/2; body.add(ringR);
-    const s=glowSprite(0x5ad8ff,2.2,.55); s.position.y=-.8; body.add(s);
+    const shell = M(0xf2f6f8,{metalness:.55,roughness:.22});
+    body.add(mesh(new THREE.SphereGeometry(.6,28,18), shell, 0,0,0,false));
+    const visor = mesh(new THREE.SphereGeometry(.62,24,10,-.9,1.8,1.15,.65), M(0x0e1a24,{metalness:.3,roughness:.15}), 0,0,0,false); body.add(visor);
+    [-1,1].forEach(sx=>{ const e = mesh(new THREE.SphereGeometry(.09,10,8), glowM(0x62dcff,2.6), sx*.2,.04,.58,false); e.scale.set(1,1.3,.5); body.add(e); });
+    const arms = new THREE.Group(); body.add(arms);
+    for (let k=0;k<4;k++){ const a = k*Math.PI/2 + Math.PI/4; const ar = mesh(new THREE.BoxGeometry(.7,.06,.1), shell, Math.cos(a)*.75,.28,Math.sin(a)*.75,false); ar.rotation.y = -a; arms.add(ar);
+      const rot = mesh(new THREE.CylinderGeometry(.24,.24,.02,16), new THREE.MeshBasicMaterial({ color:0x9ff7ff, transparent:true, opacity:.35, depthWrite:false }), Math.cos(a)*1.08,.34,Math.sin(a)*1.08,false); arms.add(rot); }
+    const ringR = mesh(new THREE.TorusGeometry(.62,.07,8,32), glowM(0x7ff7ff,2.2), 0,-.72,0,false); ringR.rotation.x = Math.PI/2; body.add(ringR);
+    const s=glowSprite(0x5ad8ff,2.4,.6); s.position.y=-.8; body.add(s);
     P = { root, body, ring:ringR };
   } else {
-    P = humanoid({ shirt:0x7a4fd8, pants:0x2a2a3a, hair:0x1a1a1a, shoes:0xffffff });
-    const hp = mesh(new THREE.TorusGeometry(.32,.045,6,24,Math.PI), M(0x222222), 0,2.2,0,false); hp.rotation.z = 0; P.body.add(hp);
-    const cupM = M(0xff4fb0,{emissive:0xff4fb0,emissiveIntensity:2});
-    P.body.add(mesh(new THREE.CylinderGeometry(.11,.11,.1,12), cupM, -.31,2.17,0,false).rotateZ(Math.PI/2));
-    P.body.add(mesh(new THREE.CylinderGeometry(.11,.11,.1,12), cupM, .31,2.17,0,false).rotateZ(Math.PI/2));
-    // 機械犬
+    P = humanoid({ shirt:0x7a4fd8, pants:0x2a2a3a, hair:0x24243a, shoes:0xf6f6f6, style:'spiky' });
+    // 連帽外套、發光耳機、工具腰包
+    const hood = mesh(new THREE.TorusGeometry(.3,.1,8,20,Math.PI*1.3), M(0x6a42c4), 0,1.98,-.12,false); hood.rotation.set(Math.PI/2.4,0,Math.PI*-.15); P.body.add(hood);
+    const hp = mesh(new THREE.TorusGeometry(P.r*1.08,.04,6,24,Math.PI), M(0x222222), 0,P.r*.1,0,false); P.head.add(hp);
+    const cupM = glowM(0xff4fb0,2.2); [-1,1].forEach(sx=>P.head.add(mesh(new THREE.CylinderGeometry(.13,.13,.1,14), cupM, sx*P.r*1.06,0,0,false).rotateZ(Math.PI/2)));
+    P.body.add(mesh(new THREE.TorusGeometry(.32,.045,6,24), M(0x3a3a48), 0,1.08,0,false).rotateX(Math.PI/2));
+    P.body.add(mesh(new THREE.BoxGeometry(.2,.16,.1), glowM(0x62dcff,1.2), .16,1.06,.3,false));
+    // 機械犬：圓頭、發光眼與耳朵
     const dog = new THREE.Group(); dog.position.set(1.1,0,.1);
-    const dm = M(0xdfe6ea,{metalness:.6,roughness:.3}), dk = M(0x3a4048);
-    dog.add(mesh(new THREE.BoxGeometry(.36,.32,.72), dm, 0,.52,0,false));
-    dog.add(mesh(new THREE.BoxGeometry(.32,.3,.34), dm, 0,.78,.44,false));
-    dog.add(mesh(new THREE.BoxGeometry(.26,.06,.04), M(0x62dcff,{emissive:0x62dcff,emissiveIntensity:2.4}), 0,.82,.62,false));
-    dog.add(mesh(new THREE.BoxGeometry(.06,.16,.06), dk, -.11,1,.4,false)); dog.add(mesh(new THREE.BoxGeometry(.06,.16,.06), dk, .11,1,.4,false));
-    for (const [x,z] of [[-.13,.26],[.13,.26],[-.13,-.26],[.13,-.26]]) dog.add(mesh(new THREE.BoxGeometry(.08,.36,.08), dk, x,.2,z,false));
-    const tail = mesh(new THREE.BoxGeometry(.05,.05,.3), dk, 0,.68,-.46,false); tail.rotation.x=-.6; dog.add(tail);
+    const dm = M(0xe8eef1,{metalness:.55,roughness:.25}), dk = M(0x3a4048,{metalness:.4});
+    const db = mesh(new THREE.CylinderGeometry(.2,.2,.7,14), dm, 0,.52,0,false); db.rotation.x = Math.PI/2; dog.add(db);
+    [-.35,.35].forEach(z=>dog.add(mesh(new THREE.SphereGeometry(.2,12,10), dm, 0,.52,z,false)));
+    const dh = mesh(new THREE.SphereGeometry(.22,16,12), dm, 0,.82,.46,false); dog.add(dh);
+    dog.add(mesh(new THREE.BoxGeometry(.28,.07,.05), glowM(0x62dcff,2.6), 0,.85,.66,false));
+    [-1,1].forEach(sx=>{ const ear = mesh(new THREE.ConeGeometry(.07,.2,4), glowM(0xff4fb0,1.6), sx*.12,1.04,.42,false); dog.add(ear); });
+    for (const [x,z] of [[-.13,.26],[.13,.26],[-.13,-.26],[.13,-.26]]){ dog.add(mesh(new THREE.CylinderGeometry(.05,.04,.36,8), dk, x,.2,z,false)); dog.add(mesh(new THREE.SphereGeometry(.06,8,6), dk, x,.03,z+.02,false)); }
+    const tail = mesh(new THREE.CylinderGeometry(.03,.03,.32,8), glowM(0x62dcff,1.4), 0,.7,-.5,false); tail.rotation.x=-.9; dog.add(tail);
     P.root.add(dog); extra.dog = dog; extra.tail = tail;
   }
+  // 腳下柔和陰影圈（在低畫質或陰影關閉時也看得到角色站位）
+  const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(type==='drone'?.55:.48,20), new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:.22, depthWrite:false }));
+  shadowDisc.rotation.x = -Math.PI/2; shadowDisc.position.y = .03; P.root.add(shadowDisc);
   const hitR = type==='maker' ? 1.6 : 1;
   const hit = new THREE.Mesh(new THREE.CylinderGeometry(hitR, hitR, 3.4, 8), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false }));
   hit.position.set(type==='maker'?.5:0, 1.7, 0); P.root.add(hit);
@@ -2140,17 +2201,45 @@ function updateWorld(dt, t){
   updateCitizens(t, dt);
   FX.update(dt);
 }
+/* 後製：泛光（Bloom）＋ ACES 色調映射；效能不足時自動關閉 */
+let composer = null, bloomPass = null, finalPass = null, fxOn = false, perfAcc = 0, perfN = 0, perfChecked = false;
+function setupPost(){
+  if (!THREE.EffectComposer || !THREE.UnrealBloomPass || !THREE.RenderPass || !THREE.ShaderPass) return;
+  try {
+    const pr = renderer.getPixelRatio(), opt = { minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, format:THREE.RGBAFormat, stencilBuffer:true };
+    const rt = (renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget) ? new THREE.WebGLMultisampleRenderTarget(window.innerWidth*pr, window.innerHeight*pr, opt) : new THREE.WebGLRenderTarget(window.innerWidth*pr, window.innerHeight*pr, opt);
+    if (rt.samples !== undefined) rt.samples = 4;
+    composer = new THREE.EffectComposer(renderer, rt);
+    composer.addPass(new THREE.RenderPass(scene, camera));
+    bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), .5, .35, .985); composer.addPass(bloomPass);
+    finalPass = new THREE.ShaderPass({ uniforms:{ tDiffuse:{ value:null } },
+      vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv;
+        void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
+          c = mix(vec3(l), c, 1.14); c = (c - .5)*1.06 + .5; gl_FragColor = vec4(clamp(c,0.,1.), 1.); }` });
+    composer.addPass(finalPass);
+    fxOn = window.innerWidth > 640;
+  } catch(e){ composer = null; fxOn = false; }
+}
+setupPost();
+function renderFrame(dt){
+  if (composer && fxOn){
+    composer.render(dt);
+    if (!perfChecked && T > 4){ perfAcc += dt; perfN++; if (perfN >= 90){ perfChecked = true; if (perfAcc/perfN > 1/24){ fxOn = false; } } }
+  } else renderer.render(scene, camera);
+}
+window.__setFx = on=>{ fxOn = !!(on && composer); perfChecked = true; };
 function loop(now){
   requestAnimationFrame(loop);
   const dt = Math.min(.1, (now-last)/1000); last = now; T += dt;
   if (S) updateGame(dt);
   updateWorld(dt, T);
   updateCamera(dt);
-  renderer.render(scene, camera);
+  renderFrame(dt);
   updateLabels(); Tutorial.update(T, dt); Board.update(dt, T);
   hudAcc += dt; if (hudAcc > .2){ hudAcc = 0; updateHUD(); }
 }
-window.addEventListener('resize', ()=>{ camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+window.addEventListener('resize', ()=>{ camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); if (composer) composer.setSize(window.innerWidth, window.innerHeight); });
 document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ ['rulesModal'].forEach(closeModal); if (curTab) closePanel(); } else if ((e.key===' '||e.key==='Enter') && Story.cur && document.activeElement===document.body){ e.preventDefault(); Story.next(); } });
 
 /* =========================================================
@@ -2601,6 +2690,7 @@ if (window.innerWidth > 640) $('#metrics').classList.remove('collapsed');
 computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
 requestAnimationFrame(loop);
+window.__mk = makeCitizen;
 window.__lumina = { get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
