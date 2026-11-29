@@ -345,6 +345,32 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .log-row .lt{flex:none;font-size:11.5px;color:var(--muted);padding-top:1px;min-width:40px}
 .log-row .lx{min-width:0}
 .log-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}
+#achModal .mbox{width:min(680px,100%);display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+#achSum{font-size:13px;color:var(--muted);margin-bottom:10px}#achSum b{color:var(--sun);font-size:16px}
+#achFilters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#achFilters .chip{padding:6px 12px;font-size:13px;font-weight:700;color:var(--text)}
+#achList{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-right:4px;align-content:start}
+.ach{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);opacity:.62}
+.ach.got{opacity:1;background:linear-gradient(135deg,rgba(255,207,110,.14),rgba(98,230,164,.06));border-color:rgba(255,207,110,.45)}
+.ach .ai{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(0,0,0,.25);filter:grayscale(1)}
+.ach.got .ai{filter:none;box-shadow:0 0 16px rgba(255,207,110,.35)}
+.ach .ab{min-width:0;display:flex;flex-direction:column;gap:2px}.ach .ab b{font-size:13.5px}.ach .ab small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.ach .bar{height:5px;margin-top:3px}.ach .bar>i{background:linear-gradient(90deg,#ffcf6e,#62e6a4)}
+.ach .ar{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11px;color:var(--muted);white-space:nowrap}
+.ach .ar .ok{color:var(--leaf,#62e6a4);font-weight:800}
+#btnAch.ach-new{animation:achPulse 2.4s ease}
+@keyframes achPulse{0%,60%{box-shadow:0 0 0 2px var(--sun),0 0 24px rgba(255,207,110,.8)}100%{box-shadow:none}}
+@media (max-width:640px){#achList{grid-template-columns:1fr}}
+.tc-assets{display:flex;flex-direction:column;gap:6px;max-height:min(42vh,320px);overflow-y:auto;padding-right:2px}
+.tc-asset{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.tc-asset.mort{opacity:.75;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 8px,rgba(255,255,255,.07) 8px 16px)}
+.tc-asset .dot{width:10px;height:28px;border-radius:4px}
+.tc-asset .nm{min-width:0;display:flex;flex-direction:column}.tc-asset .nm b{font-size:13px}.tc-asset .nm small{font-size:11px;color:var(--muted)}
+.tc-asset .tb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tc-asset .btn.sm{padding:6px 9px;font-size:12px;white-space:nowrap}
+.bp .pers{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:6px;margin-right:2px}
+.bp .pers.safe{background:rgba(98,220,255,.18);color:#9fe8ff}.bp .pers.bal{background:rgba(255,207,110,.18);color:#ffe19a}.bp .pers.agg{background:rgba(255,77,94,.2);color:#ffadb5}
+@media (max-width:640px){.tc-asset{grid-template-columns:auto minmax(0,1fr)}.tc-asset>.btn,.tc-asset>.tb{grid-column:1 / -1;justify-self:end}}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
 #boardHud>*{pointer-events:auto}
@@ -453,6 +479,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     </div>
     <div class="actions">
       <button class="hbtn" id="btnRules" title="遊戲規則">📜<span>規則</span></button>
+      <button class="hbtn" id="btnAch" title="成就：完成挑戰拿城市獎勵">🏆<span>成就</span></button>
       <button class="hbtn" id="btnLog" title="事件紀錄：回顧建設、戰鬥與劇情">🗒️<span>紀錄</span><em id="logBadge" hidden>0</em></button>
       <button class="hbtn" id="btnBoard" title="環島富翁：選角色繞城市玩 10 分鐘">🎲<span>富翁</span></button>
       <button class="hbtn danger" id="btnInvade" title="防禦雷達：查看入侵預警與整備">🛡️<span>防禦</span></button>
@@ -539,7 +566,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <div class="mbox glass rules">
       <div class="eyebrow">CITY CHARTER</div>
       <h2>📜 遊戲規則說明書</h2>
-      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。錯過了通知？按上方「🗒️ 紀錄」可以回顧建設、戰鬥與事件，紅點是新紀錄的數量。</p>
+      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。想拿額外獎勵？按「🏆 成就」看 29 個挑戰，解鎖就送資金或建材，成就跨存檔保留。錯過了通知？按上方「🗒️ 紀錄」可以回顧建設、戰鬥與事件，紅點是新紀錄的數量。</p>
       <h4>一、四大核心指標（0～100）</h4>
       <ul>
         <li>💹 繁榮度：提升資金產出倍率與艦隊戰力。🌱 生態值：提升建材產出倍率。</li>
@@ -620,6 +647,16 @@ button:disabled{cursor:not-allowed;opacity:.45}
   </div>
 
   <!-- 回合結算 -->
+  <div class="modal" id="achModal" role="dialog" aria-modal="true" aria-labelledby="achTitle">
+    <div class="mbox glass">
+      <div class="eyebrow">ACHIEVEMENTS</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="achTitle" style="margin:0;flex:1">🏆 成就</h2><button class="btn ghost sm" data-close="achModal">關閉 ✕</button></div>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 8px">成就跟著這台裝置保存，重開新局也不會消失。每解鎖一個，城市就會拿到右側的獎勵。</p>
+      <div id="achSum"></div>
+      <div id="achFilters"><button class="chip" data-f="all">全部</button><button class="chip" data-f="city">🏙️ 城市經營</button><button class="chip" data-f="war">⚔️ 防禦與戰鬥</button><button class="chip" data-f="board">🎲 環島富翁</button></div>
+      <div id="achList"></div>
+    </div>
+  </div>
   <div class="modal" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
     <div class="mbox glass">
       <div class="eyebrow">EVENT LOG</div>
@@ -710,7 +747,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <p>選一位市民當你的棋子，和兩位 AI 市民沿著浮島的內、中、外三圈道路對戰 10 分鐘。擲骰前進、買下地產、蓋小樓收租，時間到時總資產最高的人獲勝。每停一格都會跳出資訊視窗讓你決定動作，最後得到的富翁積分可以換成城市建設資源。</p>
       <div class="char-grid" id="charGrid"></div>
       <ul style="margin:0;padding-left:20px;line-height:1.8;color:#d6efe7;font-size:13px">
-        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈500、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li><li>10 分鐘還沒到就按「離開對局」提前結算，富翁積分會扣 30%。</li>
+        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈500、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li><li>10 分鐘還沒到就按「離開對局」提前結算，富翁積分會扣 30%。</li><li>🏦 資產：擲骰前可以抵押地產，立刻拿到價值一半的現金；抵押中的地不收租、不能升級，贖回要多付 10%。現金變負數時會先自動抵押，抵押完還不夠才破產。</li><li>🤝 交易：每回合可以和 AI 成交一筆，向 AI 收購或把地賣給 AI。AI 也可能主動開價買你的地。</li><li>🤖 AI 個性：🛡️ 保守（留現金、要價高）、⚖️ 平衡、🔥 激進（見地就買、缺錢就抵押、最好談）。</li>
         <li>集滿同一區 4 塊地租金加倍；自己的地可升級三次，租金最高 11 倍。</li>
         <li>資金不足時會自動賣地，賣光仍不夠就破產出局。對局期間城市的回合倒數會暫停。</li>
       </ul>
@@ -1581,7 +1618,7 @@ function completeBuild(p, reward=true){
   burst(new V3(p.pos.x, 6, p.pos.z), 0x9ff7ff, 70, 12);
   if (reward){
     const txt = applyFx(Object.assign({}, B.bonus, { pop:B.pop }));
-    S.stats.built++; Sfx.build(); toast(`${B.icon} <b>${B.name}</b> 落成！${txt}`, 'good');
+    S.stats.built++; Sfx.build(); toast(`${B.icon} <b>${B.name}</b> 落成！${txt}`, 'good'); Ach.count('built');
   }
   refreshPanel();
 }
@@ -1740,7 +1777,7 @@ function raidCity(key){
   toast(`⚔️ 空天艦隊出擊！目標：${E.icon} ${E.name}（預估勝率 ${Math.round(chance*100)}%）`,'gold');
   raidFx = laserBattle(E.ring, 3.4, ()=>{
     raidFx = null;
-    if (win){ const lm = Math.round(380 + enemy*2.6 + rand(0,200)), lt = Math.round(140 + enemy*.8 + rand(0,80)); const txt = applyFx({ money:lm, mat:lt, pro:3 }); Sfx.coin(); toast(`🏆 掠奪 ${E.name} 大勝！${txt}`,'good',4500); }
+    if (win){ const lm = Math.round(380 + enemy*2.6 + rand(0,200)), lt = Math.round(140 + enemy*.8 + rand(0,80)); const txt = applyFx({ money:lm, mat:lt, pro:3 }); Sfx.coin(); toast(`🏆 掠奪 ${E.name} 大勝！${txt}`,'good',4500); Ach.count('cityWin'); }
     else { const fee = Math.round(Math.min(S.money, 180 + enemy*.6)); const txt = applyFx({ money:-fee, har:-3 }); Sfx.fail(); toast(`💥 艦隊落敗，支付維修費。${txt}`,'bad',4500); }
     refreshPanel();
   });
@@ -1830,8 +1867,8 @@ function arriveRaid(){
   closePanel(); toast(`⚔️ ${A.icon} ${A.name}掠奪軍抵達！防禦工事全面開火（守城勝率 ${Math.round(ch*100)}%）`,'bad',3600);
   raidFx = laserBattle(A.col, 3.6, ()=>{
     raidFx = null;
-    if (win){ const txt = applyFx({ money:Math.round(150 + r.power*1.2), mat:Math.round(80 + r.power*.6), res:2 }); Sfx.coin(); toast(`🏰 守城成功！擊退${A.name}，回收外星殘骸。${txt}`,'good',5200); }
-    else { const pct = raidLossPct();
+    if (win){ const txt = applyFx({ money:Math.round(150 + r.power*1.2), mat:Math.round(80 + r.power*.6), res:2 }); Sfx.coin(); toast(`🏰 守城成功！擊退${A.name}，回收外星殘骸。${txt}`,'good',5200); Ach.count('raidWin'); }
+    else { S.raidLost = true; const pct = raidLossPct();
       // 保底：至少留下 ◈300 與 🧱150，避免一次被搶到無法翻身
       const lm = Math.min(Math.round(S.money*pct), Math.max(0, S.money - 300)), lt = Math.min(Math.round(S.mat*pct), Math.max(0, S.mat - 150));
       const txt = applyFx({ money:-lm, mat:-lt, har:-3, pro:-2 }); Sfx.fail(); flash = .5;
@@ -1933,7 +1970,7 @@ function resolveInvasion(i){
       S.invasion = null; S.nextInvAt = S.playT + rand(200, 340)*D().invGap; computeEnvTarget(); ctrl.tTarget.set(0,6,0); ctrl.tPh = DEFAULT_VIEW.ph;
       const fx = o.endure ? soften(o.fx) : win ? o.win : soften(o.lose); const txt = applyFx(fx);
       if (o.endure){ Sfx.fail(); toast(`🛡️ 城市撐過了${I.name}，敵軍自行撤離。${pr.evac?'市民已提前疏散，損失減半。':''}<br>${txt}`,'gold',5200); }
-      else if (win){ Sfx.build(); toast(`✅ ${I.name}已擊退！${o.winText||''}<br>${txt}`,'good',5200); }
+      else if (win){ Sfx.build(); Ach.count('invWin'); toast(`✅ ${I.name}已擊退！${o.winText||''}<br>${txt}`,'good',5200); }
       else { Sfx.fail(); toast(`⚠️ 應對失利：${o.loseText||''}<br>${txt}`,'bad',5200); }
       refreshPanel(); } });
 }
@@ -2066,7 +2103,7 @@ function showEnding(){
   if (m.pro>=75 && m.eco>=75 && m.har>=75 && m.res>=75){ title = '〈微光共振・真結局〉'; text = '霓虹與森林、AI 與人情、繁榮與海洋，在你的治理下找到了同一個頻率。伊甸塔頂的水晶第一次發出完整的共振光，照亮了整片海平面。多年後，孩子們在課本上讀到：那是一座讓未來發出溫柔回聲的城市。'; }
   else if (m.pro + m.res >= m.eco + m.har){ title = '〈永恆的霓虹〉'; text = '浮島成為太平洋上最耀眼的不夜城。全息廣告點亮每一朵雲，資金與數據川流不息，伊甸的運算遍布每一個角落。只是在某些深夜，舊港的茶香變淡了，人們偶爾會想起，曾經有一片能看見星星的天空。'; }
   else { title = '〈翠綠的詩篇〉'; text = '垂直森林爬滿了每一座塔樓，海鳥在露台上築巢，市民在茶園裡交換彼此的故事。城市的成長慢了一些，霓虹也少了幾分光彩，但每個走在環形步道上的人，都記得彼此的名字。'; }
-  $('#endTitle').textContent = title; $('#endText').textContent = text;
+  $('#endTitle').textContent = title; $('#endText').textContent = text; Ach.unlock('ending'); if (title.includes('真結局')) Ach.unlock('trueEnd');
   $('#endStats').innerHTML = Object.keys(MET).map(k=>`<div class="stat"><b>${Math.round(m[k])}</b><small>${MET[k]}</small></div>`).join('');
   Sfx.build(); openModal('endModal');
 }
@@ -2085,7 +2122,7 @@ function toast(html, kind='', ms=3400){
 }
 function openModal(id){ $('#'+id).classList.add('open'); }
 function closeModal(id){ $('#'+id).classList.remove('open'); }
-const isPaused = () => Board.active || ['logModal','startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
+const isPaused = () => Board.active || ['achModal','logModal','startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.click(); closeModal(b.dataset.close); }));
 let hudAcc = 0;
 function updateHUD(force){
@@ -2204,13 +2241,14 @@ function openSettlement(manual){
   $('#stMoney').textContent = fmt(st.money); $('#stMat').textContent = fmt(st.mat); $('#stBuilt').textContent = st.built; $('#stUp').textContent = st.up;
   $('#settleBonus').innerHTML = `評等 <b>${grade}</b> 回合獎金：<b>◈${bonus.money}</b>・<b>🧱${bonus.mat}</b>。下一回合將重新計時 20:00，敵方城市戰力也會隨回合提升。`;
   $('#btnNextRound').textContent = `領取獎金，進入第 ${S.round+1} 回合`;
+  if (grade === 'S') Ach.unlock('gradeS'); if (S.raidDone >= 2 && !S.raidLost) Ach.unlock('flawless');
   Log.add(`📊 第 ${S.round} 回合結算：評等 <b>${grade}</b>，獎金 ◈${bonus.money}・🧱${bonus.mat}`, 'gold', 'ev');
   Sfx.build(); openModal('settleModal');
 }
 $('#btnNextRound').addEventListener('click', ()=>{
   Sfx.coin(); closeModal('settleModal');
   S.stats = { money:0, mat:0, built:0, up:0 }; gain(pendingBonus.money, pendingBonus.mat); S.stats = { money:0, mat:0, built:0, up:0 };
-  S.round++; S.time = ROUND_SEC; S.lastBeep = -1; S.raidPlan = planRaids(D().third); S.raidDone = 0; S.incoming = null; syncRaidBar();
+  S.round++; S.time = ROUND_SEC; S.lastBeep = -1; S.raidPlan = planRaids(D().third); S.raidDone = 0; S.raidLost = false; S.incoming = null; syncRaidBar();
   toast(`⏱️ 第 ${S.round} 回合開始！獲得回合獎金 ◈${pendingBonus.money}・🧱${pendingBonus.mat}`,'gold'); updateHUD(true); refreshPanel();
 });
 
@@ -2622,6 +2660,12 @@ TILE_DEF.push(...ringDefs(2, [
 ]), { ...SP.loop, ring:2 });
 const BN = TILE_DEF.length;
 const PERK = { arch:'升級費用 -25%', elite:'起始資金 +◈400', elder:'經過起點再 +◈150', drone:'不受颱風影響，機會卡必定有利', maker:'收取租金 +20%' };
+// AI 個性：影響買地、升級、抵押、交易與收購的判斷
+const PERS = {
+  safe:{ name:'保守', icon:'🛡️', desc:'手上一定留現金，很少冒險，賣地要價高', buyKeep:450, buyP:.6, upKeep:700, upP:.45, sellMul:1.7, buyout:.25, bid:.9, keep:300, propose:.05, redeem:500 },
+  bal: { name:'平衡', icon:'⚖️', desc:'看情況出手，願意談條件', buyKeep:150, buyP:.88, upKeep:250, upP:.7, sellMul:1.35, buyout:.45, bid:1.05, keep:120, propose:.15, redeem:900 },
+  agg: { name:'激進', icon:'🔥', desc:'見地就買、狂蓋房子，缺錢就抵押', buyKeep:0, buyP:1, upKeep:40, upP:.95, sellMul:1.2, buyout:.6, bid:1.2, keep:0, propose:.3, redeem:1500 }
+};
 const PCOL = ['#ffcf6e','#62dcff','#ff8fa3'], PHEX = [0xffcf6e,0x62dcff,0xff8fa3];
 const DICE = ['⚀','⚁','⚂','⚃','⚄','⚅'];
 const CHANCE = [
@@ -2720,11 +2764,12 @@ const Board = {
       const br = new THREE.Mesh(new THREE.BoxGeometry(loop ? .5 : 1.6, .08, L), glowM(loop ? 0xff8fa3 : 0x62dcff)); br.position.copy(a).lerp(b,.5); br.lookAt(b); this.group.add(br);
       if (!loop){ for (let q=.2;q<.9;q+=.2){ const ar = new THREE.Mesh(new THREE.ConeGeometry(.5,1,3), glowM(0xffffff)); ar.position.copy(a).lerp(b,q).setY(.5); ar.lookAt(b); ar.rotateX(Math.PI/2); this.group.add(ar); } } });
     // 玩家
-    const others = CIT_ORDER.filter(k=>k!==type).sort(()=>Math.random()-.5).slice(0,2);
+    const others = CIT_ORDER.filter(k=>k!==type).sort(()=>Math.random()-.5).slice(0,2), pers = Object.keys(PERS).sort(()=>Math.random()-.5);
+    this.usedMort = false; this.wipe = false;
     this.players = [type, ...others].map((t,idx)=>{
       const P0 = makeCitizen(t); P0.root.scale.setScalar(1.45); this.group.add(P0.root);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,8,32), new THREE.MeshBasicMaterial({ color:PHEX[idx], transparent:true, opacity:.95, blending:THREE.AdditiveBlending, depthWrite:false })); ring.rotation.x = Math.PI/2; ring.position.y = .06; P0.root.add(ring);
-      const p = { idx, type:t, human: idx===0, name: (idx===0 ? '你・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6) };
+      const p = { idx, type:t, human: idx===0, name: (idx===0 ? '你・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6), pers: idx ? pers[idx-1] : null };
       this.place(p, 0); return p;
     });
     this.orbs = []; for (let k=0;k<8;k++) this.spawnOrb();
@@ -2732,8 +2777,9 @@ const Board = {
     if (!bSeen) setTimeout(()=>{ if (!this.active) return; try { localStorage.setItem('lumina_board_tut','1'); } catch(e){}
       this.card({ col:'#ffd27a', eyebrow:'🎓 第一次玩環島富翁', icon:'🎲', title:'玩法小教室', sub:'三個重點，十秒看完',
         html:`<div class="tc-row"><span>① 擲骰前進</span><b>內環 → 中環 → 外環 → 列車回起點</b></div><div class="tc-row"><span>② 每停一格</span><b>跳出視窗，由你決定動作</b></div><div class="tc-row"><span>③ 光球</span><b>🍀 機會／🔮 命運，做完決定後翻牌</b></div><p class="tc-tip">10 分鐘後總資產最高的人獲勝，富翁積分可以換成城市的資金或建材。視窗開著時倒數會暫停。</p>`,
-        actions:[{ label:'🎲 開始對局！', cls:'warm', fn:()=>{ if (this.cur() && this.cur().human && this.phase==='roll') this.btns([{ label:'🎲 擲骰子', cls:'warm', fn:()=>this.roll() }]); } }] }); }, 600);
-    Sfx.choice(); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。棋盤共三圈 ${BN} 格：繞完內環走橋到中環、外環，再搭超迴路列車回起點。限時 10 分鐘，總資產最高者獲勝。`);
+        actions:[{ label:'🎲 開始對局！', cls:'warm', fn:()=>{ if (this.cur() && this.cur().human && this.phase==='roll') this.rollBtns(); } }] }); }, 600);
+    const ai = this.players.slice(1).map(p=>`${p.name}${PERS[p.pers].icon}${PERS[p.pers].name}`).join('、');
+    Sfx.choice(); this.say(`🤖 對手個性：${ai}。`); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。棋盤共三圈 ${BN} 格：繞完內環走橋到中環、外環，再搭超迴路列車回起點。限時 10 分鐘，總資產最高者獲勝。`);
     this.beginTurn();
   },
   slotOffset(p){ return [-1.3, 0, 1.3][p.idx]; },
@@ -2777,8 +2823,9 @@ const Board = {
     if (this.checkEnd()) return;
     const p = this.cur(); this.renderPlayers(); this.focus(p); this.shuffleOrbs();
     if (p.skip > 0){ p.skip--; this.say(`🌀 ${p.name} 受颱風影響，暫停一回合。`); this.btns([]); return this.later(1.2, ()=>this.nextTurn()); }
-    if (p.human){ this.phase = 'roll'; this.btns([{ label:'🎲 擲骰子', cls:'warm', fn:()=>this.roll() }]); this.say(`輪到你了！按「擲骰子」前進。`); }
-    else { this.phase = 'ai'; this.btns([]); this.say(`${CIT[p.type].icon} ${p.name} 正在擲骰……`); this.later(.9, ()=>this.roll()); }
+    this.traded = false;
+    if (p.human){ this.phase = 'roll'; this.rollBtns(); this.say(`輪到你了！擲骰前可以先用「🏦 資產」抵押或贖回，或用「🤝 交易」買賣地產。`); }
+    else { this.phase = 'ai'; this.btns([]); this.aiHouse(p); if (this.aiPropose(p)) return; this.say(`${CIT[p.type].icon} ${p.name} 正在擲骰……`); this.later(.9, ()=>this.roll()); }
   },
   roll(){
     if (this.phase === 'moving') return; this.phase = 'moving'; this.btns([]);
@@ -2806,17 +2853,21 @@ const Board = {
         if (p.human){ const ok = p.money >= def.price;
           this.say(`📍 你來到 <b>${def.name}</b>（${DIST[def.d].name}），售價 ◈${def.price}。`);
           this.btns([{ label:`🏠 購買 ◈${def.price}`, cls:'warm', disabled:!ok, fn:()=>{ this.buy(p,t); this.endTurn(); } }, { label:'不買，結束回合', cls:'ghost', fn:()=>this.endTurn() }]); return; }
-        if (p.money - def.price >= 150 && Math.random() < .88) this.buy(p,t); else this.say(`${p.name} 決定不買 ${def.name}。`);
+        const P0 = PERS[p.pers], grp = this.tiles.filter(x=>x.def.d===def.d), completes = grp.every(x=>x===t || x.owner===p);
+        if (completes && p.money < def.price && p.pers !== 'safe') this.raise(p, def.price - p.money + 50);
+        if ((p.money - def.price >= P0.buyKeep || (completes && p.money >= def.price)) && Math.random() < (completes ? 1 : P0.buyP)) this.buy(p,t); else this.say(`${p.name}（${P0.icon}${P0.name}）決定不買 ${def.name}。`);
         return this.endTurn(.9);
       }
       if (t.owner === p){
         const cost = this.upCost(p,t);
+        if (t.mort){ if (p.money - this.redeemCost(t) >= PERS[p.pers].keep) this.redeem(p,t); return this.endTurn(.8); }
         if (t.lvl >= 3){ this.say(`🏙️ ${def.name} 已是最高等級。`); return this.endTurn(p.human ? .6 : .8); }
         if (p.human){ this.say(`🏡 這是你的 <b>${def.name}</b>（Lv.${t.lvl}），要升級嗎？`);
           this.btns([{ label:`⬆️ 升級 ◈${cost}`, cls:'warm', disabled:p.money < cost, fn:()=>{ this.upgrade(p,t); this.endTurn(); } }, { label:'略過，結束回合', cls:'ghost', fn:()=>this.endTurn() }]); return; }
-        if (p.money - cost >= 250 && Math.random() < .7) this.upgrade(p,t);
+        if (p.money - cost >= PERS[p.pers].upKeep && Math.random() < PERS[p.pers].upP) this.upgrade(p,t);
         return this.endTurn(.9);
       }
+      if (t.mort){ this.say(`🏦 ${def.name} 已抵押，${p.name} 免付租金。`); return this.endTurn(.8); }
       const rent = this.rent(t); p.money -= rent; t.owner.money += rent;
       this.say(`💸 ${p.name} 停在 ${t.owner.name} 的 <b>${def.name}</b>，支付租金 ◈${rent}`); Sfx.fail();
       burst(t.pos.clone().setY(2), PHEX[t.owner.idx], 24, 6, .8);
@@ -2856,23 +2907,26 @@ const Board = {
     if (def.k === 'prop'){
       const unit = Math.round(def.price*.12), rents = [1,3,6,11].map(m=>unit*m), grp = this.tiles.filter(x=>x.def.d===def.d), myN = grp.filter(x=>x.owner===p).length;
       const table = `<div class="tc-rent">${rents.map((r,l)=>`<span class="${t.owner && t.lvl===l ? 'on' : ''}">Lv.${l}<b>◈${r}</b></span>`).join('')}</div>`;
-      const info = row('售價', `◈${def.price}`) + row('擁有者', t.owner ? `<span style="color:${PCOL[t.owner.idx]}">${t.owner.name}</span>・Lv.${t.lvl}` : '尚未售出') + row(`${DIST[def.d].name}收集`, `你擁有 ${myN} / ${grp.length}${myN===grp.length-1&&!t.owner?'・買下就集滿！':''}`) + cash;
+      const info = row('售價', `◈${def.price}`) + row('擁有者', t.owner ? `<span style="color:${PCOL[t.owner.idx]}">${t.owner.name}</span>${t.owner.pers?PERS[t.owner.pers].icon:''}・Lv.${t.lvl}${t.mort?'・🏦 已抵押':''}` : '尚未售出') + row(`${DIST[def.d].name}收集`, `你擁有 ${myN} / ${grp.length}${myN===grp.length-1&&!t.owner?'・買下就集滿！':''}`) + cash;
       if (!t.owner){ const ok = p.money >= def.price;
         return show(info + table + `<p class="tc-tip">集滿同一區 ${grp.length} 塊地，空地租金加倍。</p>`, [
           { label:`🏠 購買 ◈${def.price}`, cls:'warm', disabled:!ok, fn:()=>{ this.buy(p,t); done(); } },
           { label:'不買，結束回合', cls:'ghost', fn:()=>{ this.say(`你決定不買 ${def.name}。`); done(); } } ]); }
       if (t.owner === p){
+        if (t.mort){ const rc = this.redeemCost(t); return show(info + table + `<p class="tc-tip">這塊地已抵押，不收租也不能升級。贖回要 ◈${rc}。</p>`, [
+          { label:`🏦 贖回 ◈${rc}`, cls:'warm', disabled:p.money < rc, fn:()=>{ this.redeem(p,t); done(); } }, { label:'略過，結束回合', cls:'ghost', fn:()=>done() } ]); }
         if (t.lvl >= 3) return show(info + table + `<p class="tc-tip">已是最高等級，靜待收租吧！</p>`, [{ label:'👍 確定', cls:'warm', fn:()=>done() }]);
         const c = this.upCost(p,t), nr = Math.round(unit*[1,3,6,11][t.lvl+1]*(p.type==='maker'?1.2:1));
         return show(info + table + `<p class="tc-tip">升級後租金變成 ◈${nr}。</p>`, [
           { label:`⬆️ 升級 ◈${c}`, cls:'warm', disabled:p.money < c, fn:()=>{ this.upgrade(p,t); done(); } },
           { label:'略過，結束回合', cls:'ghost', fn:()=>done() } ]); }
+      if (t.mort) return show(info + table + `<p class="tc-tip">${t.owner.name} 把這塊地抵押了，這次不用付租金！</p>`, [{ label:'😄 太好了，結束回合', cls:'warm', fn:()=>{ this.say(`🏦 ${def.name} 已抵押，你免付租金。`); done(); } }]);
       const rent = this.rent(t), offer = Math.round((def.price + t.lvl*def.price*.5)*1.5), o = t.owner;
       const payRent = ()=>{ p.money -= rent; o.money += rent; Sfx.fail(); burst(t.pos.clone().setY(2), PHEX[o.idx], 24, 6, .8); };
       return show(info + table + `<p class="tc-tip">可以乖乖付租金，或出價 ◈${offer} 向 ${o.name} 收購這塊地（對方可能拒絕，拒絕時仍要付租金）。</p>`, [
         { label:`💸 支付租金 ◈${rent}`, cls:'warm', fn:()=>{ payRent(); this.say(`💸 你支付 ${o.name} 租金 ◈${rent}`); done(1); } },
         { label:`🤝 出價收購 ◈${offer}`, cls:'ghost', disabled:p.money < offer || this.monopoly(t), fn:()=>{
-          if (Math.random() < (o.money < 600 ? .8 : .45)){ p.money -= offer; o.money += offer; t.owner = p; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🤝 ${o.name} 接受出價！你以 ◈${offer} 買下 <b>${def.name}</b>`); }
+          if (Math.random() < (o.money < 600 ? .8 : PERS[o.pers].buyout)){ p.money -= offer; o.money += offer; t.owner = p; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🤝 ${o.name} 接受出價！你以 ◈${offer} 買下 <b>${def.name}</b>`); this.achLand(p); Ach.unlock('dealer'); }
           else { payRent(); this.say(`🙅 ${o.name} 拒絕收購，你仍支付租金 ◈${rent}`); }
           done(1); } } ]);
     }
@@ -2893,13 +2947,13 @@ const Board = {
   },
   upCost(p,t){ return Math.round(t.def.price*.5*(p.type==='arch'?.75:1)); },
   monopoly(t){ return t.owner && this.tiles.filter(x=>x.def.d===t.def.d).every(x=>x.owner===t.owner); },
-  rent(t){ let r = Math.round(t.def.price*.12) * [1,3,6,11][t.lvl]; if (t.lvl===0 && this.monopoly(t)) r *= 2; if (t.owner.type==='maker') r = Math.round(r*1.2); return r; },
-  buy(p,t){ p.money -= t.def.price; t.owner = p; t.lvl = 0; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🏠 ${p.name} 買下 <b>${t.def.name}</b>${this.monopoly(t)?'，集滿整個'+DIST[t.def.d].name+'，租金加倍！':''}`); },
-  upgrade(p,t){ const c = this.upCost(p,t); p.money -= c; t.lvl++; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(3), PHEX[p.idx], 40, 7, 1); this.say(`⬆️ ${p.name} 把 <b>${t.def.name}</b> 升到 Lv.${t.lvl}（租金 ◈${this.rent(t)}）`); },
+  rent(t){ if (t.mort) return 0; let r = Math.round(t.def.price*.12) * [1,3,6,11][t.lvl]; if (t.lvl===0 && this.monopoly(t)) r *= 2; if (t.owner.type==='maker') r = Math.round(r*1.2); return r; },
+  buy(p,t){ p.money -= t.def.price; t.owner = p; t.lvl = 0; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🏠 ${p.name} 買下 <b>${t.def.name}</b>${this.monopoly(t)?'，集滿整個'+DIST[t.def.d].name+'，租金加倍！':''}`); this.achLand(p); },
+  upgrade(p,t){ const c = this.upCost(p,t); p.money -= c; t.lvl++; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(3), PHEX[p.idx], 40, 7, 1); this.say(`⬆️ ${p.name} 把 <b>${t.def.name}</b> 升到 Lv.${t.lvl}（租金 ◈${this.rent(t)}）`); if (p.human && t.lvl >= 3) Ach.unlock('landmark'); },
   paintTile(t){
     while (t.houses.children.length) disposeTree(t.houses.children[0]);
     if (!t.owner){ t.edgeMat.color.set(DIST[t.def.d] ? DIST[t.def.d].col : '#9ff7ff'); t.mesh.material[2].emissiveIntensity = 0; return; }
-    const col = PHEX[t.owner.idx]; t.edgeMat.color.setHex(col);
+    const col = t.mort ? 0x6b7680 : PHEX[t.owner.idx]; t.edgeMat.color.setHex(col);
     const hm = M(col, { emissive:col, emissiveIntensity:.5, metalness:.3, roughness:.4 });
     const flag = mesh(new THREE.CylinderGeometry(.06,.06,2.2,6), M(0xdddddd), 2,1.2,2,false); t.houses.add(flag);
     const fl = mesh(new THREE.BoxGeometry(.8,.5,.04), hm, 2.4,2,2,false); t.houses.add(fl);
@@ -2912,16 +2966,85 @@ const Board = {
     this.btns([]); this.renderPlayers(); this.later(delay, ()=>{ this.players.forEach(o=>{ if (!o.out) this.settle(o); }); this.nextTurn(); }); },
   settle(p){
     if (p.money >= 0) return;
-    const own = this.tiles.filter(t=>t.owner===p).sort((a,b)=>a.def.price-b.def.price);
-    while (p.money < 0 && own.length){ const t = own.shift(); const v = Math.round((t.def.price + t.lvl*t.def.price*.5)*.5); p.money += v; t.owner = null; t.lvl = 0; this.paintTile(t); this.say(`🏚️ ${p.name} 被迫賣掉 ${t.def.name}，回收 ◈${v}`); }
-    if (p.money < 0){ p.out = true; p.P.root.visible = false; this.say(`💥 <b>${p.name}</b> 資金耗盡，破產出局！`); Sfx.fail(); burst(p.P.root.position.clone().setY(2), 0xff4d5e, 60, 10, 1.2); }
+    const own = this.tiles.filter(t=>t.owner===p && !t.mort).sort((a,b)=>a.def.price-b.def.price);
+    while (p.money < 0 && own.length){ const t = own.shift(); this.mortgage(p, t, true); this.say(`🏦 ${p.name} 現金不足，被迫抵押 ${t.def.name}（+◈${this.mortVal(t)}）`); }
+    if (p.money < 0){ p.out = true; this.tiles.filter(t=>t.owner===p).forEach(t=>{ t.owner = null; t.lvl = 0; t.mort = false; this.paintTile(t); }); p.P.root.visible = false; this.say(`💥 <b>${p.name}</b> 資金耗盡，破產出局！`); Sfx.fail(); burst(p.P.root.position.clone().setY(2), 0xff4d5e, 60, 10, 1.2); }
   },
   nextTurn(){
     if (this.checkEnd()) return;
     let n = this.turn; do { n = (n+1) % this.players.length; } while (this.players[n].out);
     this.turn = n; this.beginTurn();
   },
-  netWorth(p){ return p.money + this.tiles.filter(t=>t.owner===p).reduce((s,t)=>s + t.def.price + t.lvl*Math.round(t.def.price*.5), 0); },
+  netWorth(p){ return p.money + this.tiles.filter(t=>t.owner===p).reduce((s,t)=>s + t.def.price + t.lvl*Math.round(t.def.price*.5) - (t.mort ? this.redeemCost(t) : 0), 0); },
+  // ---- 抵押、贖回、交易 ----
+  value(t){ return t.def.price + t.lvl*Math.round(t.def.price*.5); },
+  mortVal(t){ return Math.round(this.value(t)*.5); },
+  redeemCost(t){ return Math.round(this.mortVal(t)*1.1); },
+  mortgage(p, t, quiet){ if (t.mort || t.owner !== p) return; t.mort = true; p.money += this.mortVal(t); if (p.human) this.usedMort = true; this.paintTile(t); if (!quiet){ Sfx.coin(); this.say(`🏦 ${p.name} 抵押 <b>${t.def.name}</b>，拿到 ◈${this.mortVal(t)}`); } this.renderPlayers(); },
+  redeem(p, t){ const c = this.redeemCost(t); if (!t.mort || p.money < c) return; p.money -= c; t.mort = false; this.paintTile(t); Sfx.build(); this.say(`🔓 ${p.name} 花 ◈${c} 贖回 <b>${t.def.name}</b>`); this.renderPlayers(); },
+  raise(p, need){ const own = this.tiles.filter(t=>t.owner===p && !t.mort && !this.monopoly(t)).sort((a,b)=>a.def.price-b.def.price); let got = 0; while (got < need && own.length){ const t = own.shift(); got += this.mortVal(t); this.mortgage(p, t); } },
+  aiHouse(p){ const P0 = PERS[p.pers];
+    const m = this.tiles.filter(t=>t.owner===p && t.mort).sort((a,b)=>this.redeemCost(a)-this.redeemCost(b));
+    if (m.length && p.money - this.redeemCost(m[0]) >= P0.redeem) this.redeem(p, m[0]); },
+  dWant(o, t){ const grp = this.tiles.filter(x=>x.def.d===t.def.d); return grp.filter(x=>x.owner===o).length / grp.length; },
+  // AI 主動向玩家提出收購（通常是為了集滿一區）
+  aiPropose(p){
+    const me = this.players[0]; if (me.out || this.spd === 3 || Math.random() > PERS[p.pers].propose) return false;
+    const cand = this.tiles.filter(t=>t.owner===me && !t.mort && !this.monopoly(t) && this.dWant(p,t) >= .5).sort((a,b)=>this.dWant(p,b)-this.dWant(p,a))[0];
+    if (!cand) return false; const price = Math.round(this.value(cand) * (PERS[p.pers].bid + .35));
+    if (p.money - price < PERS[p.pers].keep) return false;
+    const go = ()=>{ this.say(`${CIT[p.type].icon} ${p.name} 正在擲骰……`); this.later(.6, ()=>this.roll()); };
+    this.card({ col:PCOL[p.idx], eyebrow:`🤝 ${p.name}（${PERS[p.pers].icon}${PERS[p.pers].name}）想跟你買地`, icon:'🤝', title:cand.def.name, sub:`${DIST[cand.def.d].name}・地產價值 ◈${this.value(cand)}`,
+      html:`<div class="tc-row"><span>對方出價</span><b>◈${fmt(price)}</b></div><div class="tc-row"><span>你的現金</span><b>◈${fmt(me.money)}</b></div><p class="tc-tip">對方在${DIST[cand.def.d].name}已經有 ${this.tiles.filter(x=>x.def.d===cand.def.d && x.owner===p).length} 塊地，賣給他可能讓他集滿一區、租金加倍。</p>`,
+      actions:[ { label:`💰 成交，賣 ◈${fmt(price)}`, cls:'warm', fn:()=>{ this.transfer(cand, p, me, price); go(); } }, { label:'🙅 不賣', cls:'ghost', fn:()=>{ this.say(`🙅 你拒絕了 ${p.name} 的收購。`); go(); } } ] });
+    return true;
+  },
+  transfer(t, buyer, seller, price){ buyer.money -= price; seller.money += price; t.owner = buyer; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[buyer.idx], 40, 7, 1);
+    this.say(`🤝 ${seller.name} 以 ◈${fmt(price)} 把 <b>${t.def.name}</b> 賣給 ${buyer.name}${this.monopoly(t)?`，${buyer.name} 集滿${DIST[t.def.d].name}！`:''}`);
+    if (buyer.human || seller.human) Ach.unlock('dealer'); if (buyer.human) this.achLand(buyer); this.renderPlayers(); },
+  achLand(p){ if (!p.human) return; const mine = this.tiles.filter(t=>t.owner===p);
+    const full = Object.keys(DIST).filter(d=>{ const g = this.tiles.filter(t=>t.def.d===d); return g.length && g.every(t=>t.owner===p); });
+    if (full.length){ Ach.unlock('mono'); full.forEach(d=>Ach.addDist(d)); } if (full.length >= 3) Ach.unlock('mono3');
+    if (new Set(mine.map(t=>t.ring)).size >= 3) Ach.unlock('tycoon3'); },
+  rollBtns(){ const p = this.cur(); if (!p || !p.human) return; const own = this.tiles.some(t=>t.owner===p);
+    this.btns([{ label:'🎲 擲骰子', cls:'warm', fn:()=>this.roll() }, { label:'🏦 資產', cls:'ghost', disabled:!own, fn:()=>this.assets() }, { label:'🤝 交易', cls:'ghost', disabled:this.traded, fn:()=>this.trade() }]); },
+  bodyBtns(map){ $('#tcBody').querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click', ()=>{ if (b.disabled) return; Sfx.init(); Sfx.click(); map(b.dataset.x, +b.dataset.i); })); },
+  assets(){
+    const p = this.cur(), own = this.tiles.filter(t=>t.owner===p).sort((a,b)=>a.i-b.i);
+    const rows = own.map(t=>{ const mv = this.mortVal(t), rc = this.redeemCost(t);
+      return `<div class="tc-asset ${t.mort?'mort':''}"><span class="dot" style="background:${DIST[t.def.d].col}"></span><span class="nm"><b>${t.def.name}</b><small>${DIST[t.def.d].name}・Lv.${t.lvl}${this.monopoly(t)?'・集滿':''}${t.mort?'・已抵押':`・租金 ◈${this.rent(t)}`}</small></span>
+        ${t.mort ? `<button class="btn warm sm" data-x="redeem" data-i="${t.i}" ${p.money < rc ? 'disabled' : ''}>🔓 贖回 ◈${rc}</button>` : `<button class="btn ghost sm" data-x="mort" data-i="${t.i}">🏦 抵押 +◈${mv}</button>`}</div>`; }).join('');
+    this.card({ col:'#62e6a4', eyebrow:'🏦 地產銀行', icon:'🏦', title:'抵押與贖回', sub:`你的現金 ◈${fmt(p.money)}・地產 ${own.length} 塊`,
+      html:`<p class="tc-tip">抵押可以立刻拿到地產價值的一半現金，但抵押期間不收租、也不能升級。贖回要多付 10% 手續費。</p><div class="tc-assets">${rows || '<p class="tc-tip">你還沒有地產。</p>'}</div>`,
+      actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] });
+    this.bodyBtns((x,i)=>{ const t = this.tiles[i]; if (x==='mort') this.mortgage(p,t); else this.redeem(p,t); this.assets(); });
+  },
+  trade(){
+    const me = this.cur(); if (this.traded) return;
+    const ok = t=>!t.mort && !this.monopoly(t);
+    const buyRows = this.tiles.filter(t=>t.owner && !t.owner.human && !t.owner.out && ok(t)).sort((a,b)=>this.dWant(me,b)-this.dWant(me,a) || a.i-b.i).slice(0,8).map(t=>{
+      const v = this.value(t), a = Math.round(v*1.25), b = Math.round(v*1.6), o = t.owner;
+      return `<div class="tc-asset"><span class="dot" style="background:${DIST[t.def.d].col}"></span><span class="nm"><b>${t.def.name}</b><small>${o.name}${PERS[o.pers].icon}・價值 ◈${v}・你在此區有 ${this.tiles.filter(x=>x.def.d===t.def.d && x.owner===me).length} 塊</small></span>
+        <span class="tb"><button class="btn ghost sm" data-x="b1" data-i="${t.i}" ${me.money < a ? 'disabled' : ''}>出價 ◈${a}</button><button class="btn warm sm" data-x="b2" data-i="${t.i}" ${me.money < b ? 'disabled' : ''}>高價 ◈${b}</button></span></div>`; }).join('');
+    const sellRows = this.tiles.filter(t=>t.owner===me && ok(t)).map(t=>{ const best = this.bestBuyer(t); if (!best) return '';
+      return `<div class="tc-asset"><span class="dot" style="background:${DIST[t.def.d].col}"></span><span class="nm"><b>${t.def.name}</b><small>價值 ◈${this.value(t)}・${best.o.name}${PERS[best.o.pers].icon} 願意出價</small></span>
+        <button class="btn warm sm" data-x="sell" data-i="${t.i}">賣出 ◈${best.price}</button></div>`; }).join('');
+    this.card({ col:'#ffcf6e', eyebrow:'🤝 地產交易所（每回合限成交一次）', icon:'🤝', title:'和 AI 交易地產', sub:`你的現金 ◈${fmt(me.money)}`,
+      html:`<div class="sec-title" style="margin:2px 0 6px">向 AI 收購</div><p class="tc-tip">保守的 AI 要價高，激進的比較好談；出價越高越容易成交，被拒絕不會扣錢。已集滿的區和抵押中的地不能買。</p><div class="tc-assets">${buyRows || '<p class="tc-tip">目前沒有可以收購的地。</p>'}</div>
+        <div class="sec-title" style="margin:12px 0 6px">賣給 AI</div><div class="tc-assets">${sellRows || '<p class="tc-tip">目前沒有 AI 想買你的地。</p>'}</div>`,
+      actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] });
+    this.bodyBtns((x,i)=>{ const t = this.tiles[i];
+      if (x==='sell'){ const best = this.bestBuyer(t); if (!best) return; this.traded = true; this.transfer(t, best.o, me, best.price); return this.tradeResult(true, `${best.o.name} 以 ◈${fmt(best.price)} 買下 ${t.def.name}。`); }
+      const o = t.owner, P0 = PERS[o.pers], v = this.value(t), offer = Math.round(v*(x==='b1'?1.25:1.6)), r = offer/v;
+      let pr = r >= P0.sellMul ? .9 : Math.max(0, (r-1)/(P0.sellMul-1))*.65; if (o.money < 400) pr += .3; if (this.dWant(o,t) >= .5) pr -= .35;
+      this.traded = true;
+      if (Math.random() < pr){ this.transfer(t, me, o, offer); this.tradeResult(true, `${o.name} 接受了！你以 ◈${fmt(offer)} 買下 ${t.def.name}。`); }
+      else { this.say(`🙅 ${o.name}（${P0.icon}${P0.name}）拒絕以 ◈${fmt(offer)} 出售 ${t.def.name}。`); Sfx.fail(); this.tradeResult(false, `${o.name}（${P0.icon}${P0.name}）拒絕了 ◈${fmt(offer)} 的出價。${P0.name==='保守'?'保守型對手通常要很高的價格才肯賣。':'下回合可以再試一次。'}`); } });
+  },
+  bestBuyer(t){ let best = null; this.alive().filter(o=>!o.human).forEach(o=>{ const P0 = PERS[o.pers], w = this.dWant(o,t);
+      const price = Math.round(this.value(t) * (P0.bid + (w >= .5 ? .25 : 0)));
+      if (o.money - price >= P0.keep && (w > 0 || o.pers === 'agg') && (!best || price > best.price)) best = { o, price }; }); return best; },
+  tradeResult(ok, txt){ this.card({ col: ok ? '#62e6a4' : '#ff8a94', eyebrow:'🤝 交易結果', icon: ok ? '✅' : '🙅', title: ok ? '成交！' : '對方拒絕', sub:'', html:`<div class="tc-chance ${ok?'good':'bad'}">${txt}</div>`, actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] }); },
   checkEnd(){
     if (!this.active || this.finishing) return true;
     const me = this.players[0];
@@ -2934,6 +3057,8 @@ const Board = {
     const early = !me.out && this.time > 0 && this.alive().length > 1;
     const base = me.out ? 150 : Math.round([1000 + nw*.3, 500 + nw*.15, 200 + nw*.06][rank-1]);
     const pts = early ? Math.round(base*.7) : base;
+    if (rank === 1 && !me.out && !early){ Ach.count('boardWin'); if (this.usedMort) Ach.unlock('phoenix'); }
+    if (!me.out && this.players.slice(1).every(p=>p.out)) Ach.unlock('wipeout');
     $('#beTitle').textContent = me.out ? '💥 你破產了，下次再接再厲！' : rank===1 ? '🏆 你是環島富翁！' : `第 ${rank} 名，再接再厲！`;
     $('#beText').innerHTML = `${this.time<=0?'10 分鐘時間到。':early?`<span style="color:#ff8fa3">⚠️ 回合未結束就離開，積分扣 30%（🎲 ${fmt(base)} → ${fmt(pts)}）。</span>`:'對局提前結束。'}你獲得 <b>🎲 ${fmt(pts)} 富翁積分</b>，選一種方式換成城市建設資源：`;
     $('#beRank').innerHTML = ranked.map((p,k)=>`<div class="rank ${p===me?'me':''}"><div class="no" style="color:${PCOL[p.idx]}">${k+1}</div><div><b>${CIT[p.type].icon} ${p.name}</b><br><small style="color:var(--muted)">現金 ◈${fmt(Math.max(0,p.money))}・地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${p.out?'・已破產':''}</small></div><div class="mono" style="font-weight:900">◈${fmt(Math.max(0,this.netWorth(p)))}</div></div>`).join('');
@@ -2958,7 +3083,7 @@ const Board = {
     citizens.forEach(c=>c.root.visible = true); resetView(); updateHUD(true); syncPill();
   },
   renderPlayers(){
-    $('#bPlayers').innerHTML = this.players.map((p,k)=>`<div class="bp ${k===this.turn&&!p.out?'on':''} ${p.out?'out':''}"><div class="dot" style="border-color:${PCOL[p.idx]}">${CIT[p.type].icon}</div><div style="min-width:0"><b>${p.name}</b><small>${p.out?'已破產':`地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${p.skip?'・颱風停留':''}`}</small></div><div class="mny" style="color:${PCOL[p.idx]}">◈${fmt(Math.max(0,p.money))}</div></div>`).join('');
+    $('#bPlayers').innerHTML = this.players.map((p,k)=>`<div class="bp ${k===this.turn&&!p.out?'on':''} ${p.out?'out':''}"><div class="dot" style="border-color:${PCOL[p.idx]}">${CIT[p.type].icon}</div><div style="min-width:0"><b>${p.name}</b><small>${p.pers?`<span class="pers ${p.pers}" title="${PERS[p.pers].desc}">${PERS[p.pers].icon}${PERS[p.pers].name}</span> `:''}${p.out?'已破產':`地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${this.tiles.some(t=>t.owner===p&&t.mort)?`・抵押 ${this.tiles.filter(t=>t.owner===p&&t.mort).length}`:''}${p.skip?'・颱風停留':''}`}</small></div><div class="mny" style="color:${PCOL[p.idx]}">◈${fmt(Math.max(0,p.money))}</div></div>`).join('');
   },
   update(dt, t){
     if (!this.active) return;
@@ -3013,6 +3138,96 @@ computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
 requestAnimationFrame(loop);
 window.__mk = makeCitizen;
+
+/* =========================================================
+   成就系統：跨存檔保留，解鎖時給一點城市獎勵
+   ========================================================= */
+const ACH = [
+  // 城市經營
+  { id:'firstBuild', g:'city', icon:'🧱', name:'第一塊磚', desc:'完成第一座建築', rw:{money:100}, prog:st=>[st.n.built||0, 1] },
+  { id:'planner', g:'city', icon:'🏗️', name:'城市規劃師', desc:'累計完工 20 座建築', rw:{money:300, mat:100}, prog:st=>[st.n.built||0, 20] },
+  { id:'fullIsle', g:'city', icon:'🏝️', name:'滿島繁華', desc:'城市所有地塊都蓋滿建築', rw:{money:500, mat:200} },
+  { id:'cit5', g:'city', icon:'🎓', name:'菁英養成', desc:'任一種市民培訓到 Lv.5', rw:{money:300} },
+  { id:'citAll5', g:'city', icon:'👑', name:'全民菁英', desc:'五種市民全部培訓到 Lv.5', rw:{money:800, mat:300} },
+  { id:'pop5k', g:'city', icon:'◉', name:'萬家燈火', desc:'城市人口達到 5,000', rw:{money:300} },
+  { id:'met75', g:'city', icon:'🌈', name:'四方平衡', desc:'四大指標同時達到 75 以上', rw:{money:500, mat:150} },
+  { id:'gradeS', g:'city', icon:'🅢', name:'模範執政官', desc:'回合結算拿到 S 評等', rw:{money:400} },
+  { id:'round5', g:'city', icon:'📅', name:'長期執政', desc:'進入第 5 回合', rw:{money:400, mat:100} },
+  { id:'ending', g:'city', icon:'📖', name:'故事完結', desc:'看完主線劇情的任一結局', rw:{money:300} },
+  { id:'trueEnd', g:'city', icon:'✨', name:'微光共振', desc:'達成〈微光共振・真結局〉', rw:{money:1000, mat:400} },
+  // 防禦與戰鬥
+  { id:'raidWin', g:'war', icon:'🏰', name:'首戰告捷', desc:'擊退第一波外星掠奪', rw:{mat:100}, prog:st=>[st.n.raidWin||0, 1] },
+  { id:'raid10', g:'war', icon:'🛡️', name:'不落要塞', desc:'累計擊退 10 波外星掠奪', rw:{money:500, mat:200}, prog:st=>[st.n.raidWin||0, 10] },
+  { id:'flawless', g:'war', icon:'💎', name:'零損失守城', desc:'一整個回合擊退至少 2 波掠奪，資源完全沒被搶', rw:{money:600, mat:200} },
+  { id:'fortMax', g:'war', icon:'🗼', name:'鋼鐵防線', desc:'任一項防禦工事升到最高等級', rw:{mat:300} },
+  { id:'invWin', g:'war', icon:'🛸', name:'星際守門人', desc:'成功擊退一次入侵', rw:{money:300}, prog:st=>[st.n.invWin||0, 1] },
+  { id:'cityWin', g:'war', icon:'⚔️', name:'遠征勝利', desc:'主動掠奪其他城市成功', rw:{money:200}, prog:st=>[st.n.cityWin||0, 1] },
+  { id:'city5', g:'war', icon:'🌌', name:'星海霸主', desc:'累計掠奪其他城市成功 5 次', rw:{money:600, mat:200}, prog:st=>[st.n.cityWin||0, 5] },
+  { id:'hard3', g:'war', icon:'🔥', name:'逆境執政', desc:'在挑戰難度進入第 3 回合', rw:{money:600, mat:200} },
+  // 環島富翁
+  { id:'boardWin', g:'board', icon:'🏆', name:'環島富翁', desc:'在富翁模式拿到第一名', rw:{money:300}, prog:st=>[st.n.boardWin||0, 1] },
+  { id:'board5', g:'board', icon:'💰', name:'五連霸業', desc:'累計在富翁模式拿到 5 次第一', rw:{money:800, mat:200}, prog:st=>[st.n.boardWin||0, 5] },
+  { id:'mono', g:'board', icon:'🧩', name:'集滿一區', desc:'同一局集滿一整區地產', rw:{money:150} },
+  { id:'mono3', g:'board', icon:'🗺️', name:'區域霸主', desc:'同一局集滿 3 個區', rw:{money:500} },
+  { id:'tycoon3', g:'board', icon:'🎡', name:'三圈地產大亨', desc:'同一局在內環、中環、外環都擁有地產', rw:{money:300} },
+  { id:'allDist', g:'board', icon:'🌐', name:'集滿所有區', desc:'每一區都曾經被你集滿過（跨局累計）', rw:{money:1500, mat:500}, prog:st=>[(st.dist||[]).length, Object.keys(DIST).length] },
+  { id:'landmark', g:'board', icon:'🏙️', name:'地標建設', desc:'把一塊地升到最高 Lv.3', rw:{money:150} },
+  { id:'wipeout', g:'board', icon:'💥', name:'一家獨大', desc:'讓兩位 AI 都破產', rw:{money:600} },
+  { id:'dealer', g:'board', icon:'🤝', name:'談判高手', desc:'和 AI 成交一筆地產交易', rw:{money:150} },
+  { id:'phoenix', g:'board', icon:'🔥', name:'浴火重生', desc:'抵押過地產，最後仍拿到第一名', rw:{money:400} }
+];
+const ACH_G = { city:'🏙️ 城市經營', war:'⚔️ 防禦與戰鬥', board:'🎲 環島富翁' };
+const Ach = {
+  KEY:'lumina_ach_v1', st:null, filter:'all',
+  load(){ if (this.st) return this.st; let d = null; try { d = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch(e){}
+    this.st = Object.assign({ got:{}, n:{}, dist:[] }, d || {}); return this.st; },
+  save(){ try { localStorage.setItem(this.KEY, JSON.stringify(this.st)); } catch(e){} },
+  has(id){ return !!this.load().got[id]; },
+  count(k, v=1){ const st = this.load(); st.n[k] = (st.n[k]||0) + v; this.save(); this.check(); },
+  addDist(d){ const st = this.load(); if (!st.dist.includes(d)){ st.dist.push(d); this.save(); } this.check(); },
+  unlock(id){
+    const a = ACH.find(x=>x.id===id); if (!a || this.has(id)) return false;
+    this.st.got[id] = Date.now(); this.save();
+    const rw = a.rw || {}; if (S && S.started) gain(rw.money||0, rw.mat||0);
+    const rt = [rw.money?`◈${fmt(rw.money)}`:'', rw.mat?`🧱${fmt(rw.mat)}`:''].filter(Boolean).join('・');
+    Sfx.build(); setTimeout(()=>Sfx.coin(), 180);
+    toast(`🏆 成就解鎖：${a.icon} <b>${a.name}</b>｜${a.desc}${rt?`<br>城市獎勵 ${rt}`:''}`, 'gold', 5200);
+    const b = $('#btnAch'); b.classList.remove('ach-new'); void b.offsetWidth; b.classList.add('ach-new');
+    if (S && S.started) updateHUD(true);
+    if ($('#achModal').classList.contains('open')) this.render();
+    return true;
+  },
+  check(){
+    const st = this.load();
+    ACH.forEach(a=>{ if (a.prog && !this.has(a.id)){ const [c,m] = a.prog(st); if (c >= m) this.unlock(a.id); } });
+    if (!S || !S.started) return;
+    const cl = S.cit;
+    if (CIT_ORDER.some(k=>cl[k].lv >= 5)) this.unlock('cit5');
+    if (CIT_ORDER.every(k=>cl[k].lv >= 5)) this.unlock('citAll5');
+    if (S.pop >= 5000) this.unlock('pop5k');
+    if (Object.keys(MET).every(k=>S.m[k] >= 75)) this.unlock('met75');
+    if (S.round >= 5) this.unlock('round5');
+    if (S.round >= 3 && S.diff === 'hard') this.unlock('hard3');
+    if (Object.keys(FORT).some(k=>S.fort[k] >= FORT[k].max)) this.unlock('fortMax');
+    const open = plots.filter(p=>unlocked(p)); if (open.length && open.every(p=>p.b && p.b.done)) this.unlock('fullIsle');
+  },
+  render(){
+    const st = this.load(), n = ACH.filter(a=>this.has(a.id)).length;
+    $('#achSum').innerHTML = `已解鎖 <b>${n}</b> / ${ACH.length}<div class="bar" style="margin-top:6px"><i style="width:${n/ACH.length*100}%;background:linear-gradient(90deg,#ffcf6e,#62e6a4)"></i></div>`;
+    document.querySelectorAll('#achFilters .chip').forEach(b=>b.classList.toggle('on', b.dataset.f===this.filter));
+    const list = ACH.filter(a=>this.filter==='all' || a.g===this.filter).sort((a,b)=>this.has(b.id)-this.has(a.id));
+    $('#achList').innerHTML = list.map(a=>{ const got = this.has(a.id), pr = a.prog && !got ? a.prog(st) : null;
+      const rw = a.rw ? [a.rw.money?`◈${fmt(a.rw.money)}`:'', a.rw.mat?`🧱${fmt(a.rw.mat)}`:''].filter(Boolean).join('・') : '';
+      const d = got ? new Date(st.got[a.id]) : null;
+      return `<div class="ach ${got?'got':''}"><div class="ai">${a.icon}</div><div class="ab"><b>${a.name}</b><small>${a.desc}</small>
+        ${pr ? `<div class="bar"><i style="width:${Math.min(100, pr[0]/pr[1]*100)}%"></i></div><small class="mono">${Math.min(pr[0],pr[1])} / ${pr[1]}</small>` : ''}</div>
+        <div class="ar">${got ? `<span class="ok">✓ ${d.getMonth()+1}/${d.getDate()}</span>` : `<span>${ACH_G[a.g].split(' ')[0]}</span>`}${rw?`<small>${rw}</small>`:''}</div></div>`; }).join('');
+  },
+  open(){ this.check(); this.render(); openModal('achModal'); }
+};
+$('#btnAch').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Ach.open(); });
+document.querySelectorAll('#achFilters .chip').forEach(b=>b.addEventListener('click', ()=>{ Sfx.click(); Ach.filter = b.dataset.f; Ach.render(); }));
+setInterval(()=>{ try { Ach.check(); } catch(e){} }, 1500);
 
 /* =========================================================
    事件紀錄：自動收集重要通知，可依類別回顧
@@ -3107,7 +3322,7 @@ $('#hintBody').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); if (Hint
 $('#hintMin').addEventListener('click', e=>{ e.stopPropagation(); Sfx.click(); Hint.toggle(); });
 setInterval(()=>Hint.sync(), 700);
 
-window.__lumina = { Hint, Log,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
+window.__lumina = { Hint, Log, Ach,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
 </body>
