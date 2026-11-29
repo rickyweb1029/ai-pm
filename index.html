@@ -300,6 +300,9 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .diff-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;font-size:13px}
 .diff-chip.on{border-color:var(--sun);background:rgba(255,207,110,.18);box-shadow:0 0 0 1px var(--sun) inset}
 .diff-box small{color:var(--muted);font-size:12px;flex:1 1 200px}
+#bSpeed{min-width:84px}
+#bSpeed.on{border-color:var(--sun);color:var(--sun);background:rgba(255,207,110,.12)}
+@media (max-width:640px){.bh-top{gap:8px;padding:6px 10px}.bh-top .bt{display:none}#bSpeed{min-width:0}}
 /* ---------- 存檔 ---------- */
 .btn.continue{width:100%;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-color:rgba(98,230,164,.7);background:linear-gradient(135deg,rgba(98,230,164,.28),rgba(98,220,255,.18));font-size:16px;font-weight:900}
 .btn.continue[hidden]{display:none}
@@ -558,6 +561,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
         <li>按右上角「🎲 富翁」，選一位市民當棋子，與兩位 AI 沿內、中、外三圈道路對戰 10 分鐘。對局期間城市的回合倒數暫停。</li>
         <li>每次停在一格都會跳出資訊視窗，由你決定動作：買地、升級、付租或出價收購、抽伊甸訊號、樂透穩拿或拉霸、要不要搭超迴路列車。</li>
         <li>🍀 機會與 🔮 命運光球會隨機出現在任何一格，而且每回合都可能換位置。停在有光球的格子，做完該格的決定後才會翻牌：機會多半是好運或投資選擇，命運則吉凶難料。</li>
+        <li>對局畫面上方的速度鈕可以切換 ▶ 1×、⏩ 2×、⏩ 4×、⏭️ 略過 AI，讓 AI 回合快轉或直接略過動畫；你自己的回合最多 2 倍速，方便看清楚。</li>
         <li>結束後依名次與總資產獲得「🎲 富翁積分」，可自由選擇換成資金、建材或平均分配，直接用在城市建設。</li>
       </ul>
       <h4>十、操作</h4>
@@ -649,7 +653,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
   <!-- 環島富翁 -->
   <div id="boardHud" hidden>
-    <div class="glass bh-top" id="bTop"><span class="bt">🎲 環島富翁</span><span id="bTimer">10:00</span><button class="btn ghost sm" id="bQuit">離開對局</button></div>
+    <div class="glass bh-top" id="bTop"><span class="bt">🎲 環島富翁</span><span id="bTimer">10:00</span><button class="btn ghost sm" id="bSpeed">▶ 1×</button><button class="btn ghost sm" id="bQuit">離開對局</button></div>
     <div class="glass bh-players" id="bPlayers"></div>
     <div class="glass bh-act"><div id="bMsg"></div><div id="bBtns"></div></div>
     <div id="bDice" hidden><span>⚀</span><span>⚀</span></div>
@@ -2693,6 +2697,11 @@ const Board = {
   say(html){ this.log.push(html); if (this.log.length > 3) this.log.shift(); $('#bMsg').innerHTML = this.log.map(l=>`<div>${l}</div>`).join(''); },
   btns(list){ $('#bBtns').innerHTML = ''; list.forEach(b=>{ const e = document.createElement('button'); e.className = 'btn ' + (b.cls||''); e.textContent = b.label; e.disabled = !!b.disabled; e.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); b.fn(); }); $('#bBtns').appendChild(e); }); },
   later(sec, fn){ this.wait = sec; this.after = fn; },
+  // 速度：AI 回合依設定加速，⏭️ 略過時 AI 幾乎瞬間完成；玩家自己的回合最多 2 倍速
+  spd: (()=>{ try { const v = +localStorage.getItem('lumina_board_spd'); return v >= 0 && v < 4 ? v : 0; } catch(e){ return 0; } })(),
+  rate(){ const k = [1,2,4,60][this.spd], p = this.cur(); return p && p.human ? Math.min(k, 2) : k; },
+  syncSpd(){ const b = $('#bSpeed'); b.textContent = ['▶ 1×','⏩ 2×','⏩ 4×','⏭️ 略過 AI'][this.spd]; b.classList.toggle('on', this.spd > 0); b.title = '切換 AI 回合速度（目前：' + ['正常','2 倍速','4 倍速','略過動畫'][this.spd] + '）'; },
+  cycleSpd(){ this.spd = (this.spd + 1) % 4; try { localStorage.setItem('lumina_board_spd', this.spd); } catch(e){} this.syncSpd(); toast(['▶ AI 回合：正常速度','⏩ AI 回合：2 倍速（你的回合也 2 倍速）','⏩ AI 回合：4 倍速','⏭️ AI 回合：略過動畫，幾乎瞬間完成'][this.spd]); },
   focus(p){ const w = p.P.root.position; ctrl.tTarget.set(w.x*.9, 2, w.z*.9); const rk = this.tiles.length ? this.tiles[p.pos].ring : 0; ctrl.tR = (window.innerWidth < 641 ? 60 : 46) + rk*10; ctrl.tPh = 1.0; const a = Math.atan2(w.z, w.x); ctrl.tTh = a + Math.round((ctrl.th - a)/(Math.PI*2))*Math.PI*2; },
   spawnOrb(){
     const used = new Set([...this.orbs.map(o=>o.i), ...this.players.map(p=>p.pos), 0]);
@@ -2727,15 +2736,17 @@ const Board = {
   roll(){
     if (this.phase === 'moving') return; this.phase = 'moving'; this.btns([]);
     const a = 1+Math.floor(Math.random()*6), b = 1+Math.floor(Math.random()*6), d = $('#bDice');
+    const sp = this.rate();
+    if (sp >= 8){ const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); return this.moveBy(p, a+b); }
     d.hidden = false; d.className = 'roll'; let n = 0;
     const iv = setInterval(()=>{ d.children[0].textContent = pick(DICE); d.children[1].textContent = pick(DICE); Sfx.tone(rand(700,1100),.04,'square',.04); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1]; d.children[1].textContent = DICE[b-1]; d.className = 'done'; Sfx.coin();
-      const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); setTimeout(()=>{ d.hidden = true; }, 900); this.moveBy(p, a+b); } }, 70);
+      const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); setTimeout(()=>{ d.hidden = true; }, 900); this.moveBy(p, a+b); } }, 70/sp);
   },
   moveBy(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos+k)%BN); this.mv = { p, path, q:0, from:p.pos }; this.phase = 'moving'; },
   moveBack(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos-k+BN*2)%BN); this.mv = { p, path, q:0, from:p.pos, back:true }; this.phase = 'moving'; },
   moveTo(p, idx){ const steps = (idx - p.pos + BN) % BN || BN; this.moveBy(p, steps); },
   stepDone(p, idx){
-    p.pos = idx; Sfx.tone(520 + (idx%4)*80, .07, 'triangle', .06);
+    p.pos = idx; if (this.rate() <= 4) Sfx.tone(520 + (idx%4)*80, .07, 'triangle', .06);
     const td = this.tiles[idx].def; if (this.mv && this.mv.back) return;
     if (td.k === 'gate'){ p.money += td.v; this.say(`${td.icon} ${p.name} 抵達 ${td.name}，領取 ◈${td.v}`); burst(this.tilePos(idx).setY(2), PHEX[p.idx], 24, 6, .8); }
     if (idx === 0){ const bonus = 200 + (p.type==='elder'?150:0); p.money += bonus; this.say(`🚀 ${p.name} 經過起點，領取 ◈${bonus}`); burst(this.tilePos(0).setY(2), PHEX[p.idx], 30, 7, .9); }
@@ -2906,9 +2917,11 @@ const Board = {
     $('#bTimer').textContent = mmss(this.time); $('#bTop').classList.toggle('warn', this.time <= 60 && this.time > 0);
     if (this.quitArm > 0){ this.quitArm -= dt; if (this.quitArm <= 0) $('#bQuit').textContent = '離開對局'; }
     if (this.time <= 0 && !this.finishing && !this.mv && this.wait <= 0 && this.phase === 'roll') this.checkEnd();
-    if (this.wait > 0){ this.wait -= dt; if (this.wait <= 0 && this.after){ const f = this.after; this.after = null; f(); } }
+    if (this.wait > 0){ this.wait -= dt*this.rate(); if (this.wait <= 0 && this.after){ const f = this.after; this.after = null; f(); } }
     if (this.mv){
-      const m = this.mv, p = m.p; m.q += dt/(m.path.length > 12 ? .09 : .26);
+      const m = this.mv, p = m.p;
+      if (this.rate() >= 8) while (m.path.length > 1){ const nx = m.path.shift(); this.stepDone(p, nx); m.from = nx; }   // 略過模式：一口氣走完，只播最後一步
+      m.q += dt*this.rate()/(m.path.length > 12 ? .09 : .26);
       const fromIdx = m.from, toIdx = m.path[0];
       const a = this.tilePos(fromIdx,p), b = this.tilePos(toIdx,p), q = Math.min(1, m.q);
       p.P.root.position.lerpVectors(a, b, q); p.P.root.position.y = .38 + Math.sin(q*Math.PI)*Math.min(14, 1.6 + Math.max(0, a.distanceTo(b)-9)*.5); this.face(p, toIdx);
@@ -2940,6 +2953,8 @@ $('#btnBoardGo').addEventListener('click', ()=>{ Sfx.init(); Board.start(Board.c
 $('#btnBoard').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Board.open(); });
 $('#btnBoardBack').addEventListener('click', ()=>{ Sfx.click(); Board.exit(); });
 $('#btnBoardAgain').addEventListener('click', ()=>{ Sfx.click(); Board.claim(); Board.renderChars(); closeModal('boardEnd'); Board.start(Board.choice); });
+$('#bSpeed').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Board.cycleSpd(); });
+Board.syncSpd();
 $('#bQuit').addEventListener('click', ()=>{ Sfx.click(); if (Board.quitArm > 0){ Board.quitArm = 0; Board.finishing = true; Board.results(); } else { Board.quitArm = 3; $('#bQuit').textContent = '再按一次確認離開'; } });
 
 /* 啟動 */
