@@ -452,7 +452,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       </ul>
       <h4>九、🎲 環島富翁</h4>
       <ul>
-        <li>按右上角「🎲 富翁」，選一位市民當棋子，與兩位 AI 沿環形道路對戰 10 分鐘。對局期間城市的回合倒數暫停，結束後依名次把獎金帶回城市。</li>
+        <li>按右上角「🎲 富翁」，選一位市民當棋子，與兩位 AI 沿內、中、外三圈道路對戰 10 分鐘。對局期間城市的回合倒數暫停，結束後依名次把獎金帶回城市。</li>
       </ul>
       <h4>十、操作</h4>
       <ul>
@@ -526,10 +526,10 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <div class="mbox glass">
       <div class="eyebrow">ISLAND TYCOON · 10 MIN</div>
       <h2>🎲 環島富翁</h2>
-      <p>選一位市民當你的棋子，和兩位 AI 市民沿著浮島環形道路對戰 10 分鐘。擲骰前進、買下地產、蓋小樓收租，時間到時總資產最高的人獲勝，獎金會帶回你的城市。</p>
+      <p>選一位市民當你的棋子，和兩位 AI 市民沿著浮島的內、中、外三圈道路對戰 10 分鐘。擲骰前進、買下地產、蓋小樓收租，時間到時總資產最高的人獲勝，獎金會帶回你的城市。</p>
       <div class="char-grid" id="charGrid"></div>
       <ul style="margin:0;padding-left:20px;line-height:1.8;color:#d6efe7;font-size:13px">
-        <li>24 格棋盤：4 個區域共 16 塊地、4 張「伊甸訊號」機會卡、起點、茶園休息站、伊甸塔廣場、颱風警報。</li>
+        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈200、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li>
         <li>集滿同一區 4 塊地租金加倍；自己的地可升級三次，租金最高 11 倍。</li>
         <li>資金不足時會自動賣地，賣光仍不夠就破產出局。對局期間城市的回合倒數會暫停。</li>
       </ul>
@@ -2072,8 +2072,11 @@ window.addEventListener('resize', ()=>Tutorial.layout());
 /* =========================================================
    環島富翁：選角色後沿環形道路對戰 10 分鐘
    ========================================================= */
-const BOARD_R = 29, BN = 24, BOARD_SEC = 600;
-const DIST = { A:{ name:'舊港區', col:'#62e6a4' }, B:{ name:'霓虹區', col:'#ff4fb0' }, C:{ name:'潮汐區', col:'#62dcff' }, D:{ name:'天穹區', col:'#ffcf6e' } };
+const BOARD_SEC = 600;
+const RINGS = [ { r:29, w:4.7, name:'內環' }, { r:44.2, w:4.0, name:'中環' }, { r:60.1, w:4.0, name:'外環' } ];
+const DIST = { A:{ name:'舊港區', col:'#62e6a4' }, B:{ name:'霓虹區', col:'#ff4fb0' }, C:{ name:'潮汐區', col:'#62dcff' }, D:{ name:'天穹區', col:'#ffcf6e' },
+  E:{ name:'風電丘', col:'#b48cff' }, F:{ name:'學院城', col:'#ff9f5a' }, G:{ name:'星軌站', col:'#7aa8ff' }, H:{ name:'珊瑚灣', col:'#ff6b6b' }, N:{ name:'雨港市集', col:'#4fc3a1' },
+  I:{ name:'月光港', col:'#9fa8da' }, J:{ name:'琥珀礦場', col:'#c08a4a' }, K:{ name:'翡翠梯田', col:'#9be15d' }, L:{ name:'深海研究所', col:'#2f7bff' }, O:{ name:'極光雪原', col:'#f2f2f2' }, Q:{ name:'機械城', col:'#c0c040' }, M:{ name:'星際交易所', col:'#ff4fe0' } };
 const P = (d,name,price)=>({ k:'prop', d, name, price });
 const TILE_DEF = [
   { k:'start', name:'起點・伊甸港', icon:'🚀', note:'經過或停留領取 ◈200' },
@@ -2084,7 +2087,47 @@ const TILE_DEF = [
   P('C','潮汐電廠',240), P('C','浪花步道',240), { k:'chance', name:'伊甸訊號', icon:'📡', note:'抽一張機會卡' }, P('C','海藻農場',260), P('C','聚能港灣',280),
   { k:'storm', name:'颱風警報', icon:'🌀', note:'停留一回合' },
   P('D','天穹花園',300), P('D','雲頂劇場',300), { k:'chance', name:'伊甸訊號', icon:'📡', note:'抽一張機會卡' }, P('D','星港大道',320), P('D','伊甸觀景台',350)
-];
+].map(d=>({ ...d, ring:0 }));
+// 中環、外環：每 6 格一個區段 [特殊格, 地, 地, 機會, 地, 地]
+const CH = ()=>({ k:'chance', name:'伊甸訊號', icon:'📡', note:'抽一張機會卡' });
+const SP = {
+  gate2:{ k:'gate', name:'中環驛站', icon:'🚉', v:150, note:'經過或停留領取 ◈150' },
+  gate3:{ k:'gate', name:'外環港', icon:'🛳️', v:200, note:'經過或停留領取 ◈200' },
+  lotto:{ k:'lotto', name:'學院彩券亭', icon:'🎰', note:'城市樂透，獲得 ◈50～300' },
+  lotto2:{ k:'lotto', name:'礦脈尋寶', icon:'💎', note:'挖到寶石，獲得 ◈50～300' },
+  rest:{ k:'rest', name:'風車茶屋', icon:'🍵', v:100, note:'喝杯茶，領取 ◈100' },
+  rest2:{ k:'rest', name:'漁火小館', icon:'🍜', v:120, note:'吃碗麵，領取 ◈120' },
+  storm:{ k:'storm', name:'颱風警報', icon:'🌀', note:'停留一回合' },
+  storm2:{ k:'storm', name:'磁暴警報', icon:'⚡', note:'停留一回合' },
+  tax:{ k:'tax', name:'城市維護稅', icon:'🧾', v:120, note:'支付 ◈120' },
+  tax2:{ k:'tax', name:'環境回饋金', icon:'🌱', v:180, note:'支付 ◈180' },
+  loop:{ k:'loop', name:'超迴路列車', icon:'🚄', note:'搭列車直達內環起點' }
+};
+function ringDefs(ring, segs){
+  const out = [];
+  segs.forEach(([sp, d, names, base])=>{
+    const pr = [base, base, base+20, base+40];
+    out.push({ ...SP[sp] }, P(d,names[0],pr[0]), P(d,names[1],pr[1]), CH(), P(d,names[2],pr[2]), P(d,names[3],pr[3]));
+  });
+  return out.map(x=>({ ...x, ring }));
+}
+TILE_DEF.push(...ringDefs(1, [
+  ['gate2','E',['風車步道','渦輪工坊','氣象塔','風電控制中心'],380],
+  ['lotto','F',['星光圖書館','機器人實驗室','天文台','未來大學'],440],
+  ['rest','G',['磁浮月台','軌道餐車','列車博物館','中央車站'],500],
+  ['storm','H',['珊瑚水族館','海龜保育所','燈塔咖啡','珊瑚度假村'],560],
+  ['tax','N',['雨傘街','竹編工坊','雨港夜市','雨港大戲院'],620]
+]));
+TILE_DEF.push(...ringDefs(2, [
+  ['gate3','I',['月光碼頭','夜航燈塔','貨櫃城','月光港務局'],700],
+  ['lotto2','J',['礦工食堂','地熱鑽井','寶石交易所','琥珀礦業總部'],760],
+  ['rest2','K',['梯田民宿','垂直農場','有機市集','翡翠莊園'],820],
+  ['tax2','L',['潛艇港','深海餐廳','鯨歌劇場','海底隧道'],880],
+  ['storm2','O',['冰屋旅店','極光觀測站','雪橇驛站','冰晶宮'],940],
+  ['lotto2','Q',['齒輪廣場','機甲車庫','鑄造工坊','機械城議會'],1000],
+  ['tax','M',['太空電梯站','隕石拍賣行','軌道旅館','星際交易所總部'],1120]
+]), { ...SP.loop, ring:2 });
+const BN = TILE_DEF.length;
 const PERK = { arch:'升級費用 -25%', elite:'起始資金 +◈400', elder:'經過起點再 +◈150', drone:'不受颱風影響，機會卡必定有利', maker:'收取租金 +20%' };
 const PCOL = ['#ffcf6e','#62dcff','#ff8fa3'], PHEX = [0xffcf6e,0x62dcff,0xff8fa3];
 const DICE = ['⚀','⚁','⚂','⚃','⚄','⚅'];
@@ -2140,39 +2183,47 @@ const Board = {
     // 棋盤
     this.group = new THREE.Group(); scene.add(this.group);
     const side = new THREE.MeshStandardMaterial({ color:0x1a2e36, roughness:.5, metalness:.4 });
+    this.tierVis = tiers.map(t=>t.group.visible); tiers.forEach(t=>{ t.group.visible = true; t.group.position.y = 0; });
+    const ringN = RINGS.map((_,k)=>TILE_DEF.filter(d=>d.ring===k).length), ringJ = [0,0,0];
     this.tiles = TILE_DEF.map((def,i)=>{
-      const ang = i/BN*Math.PI*2 - Math.PI/2; const pos = new V3(Math.cos(ang)*BOARD_R, 0, Math.sin(ang)*BOARD_R);
+      const R0 = RINGS[def.ring], j = ringJ[def.ring]++, r = R0.r, w = R0.w;
+      const ang = j/ringN[def.ring]*Math.PI*2 - Math.PI/2; const pos = new V3(Math.cos(ang)*r, 0, Math.sin(ang)*r);
       const top = new THREE.MeshStandardMaterial({ map:tileTexture(def), roughness:.6, emissive:0xffffff, emissiveMap:null, emissiveIntensity:0 });
-      const m = new THREE.Mesh(new THREE.BoxGeometry(4.7,.36,4.7), [side,side,top,side,side,side]);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,.36,w), [side,side,top,side,side,side]);
       m.position.copy(pos); m.position.y = .2; m.rotation.y = Math.PI/2 - ang; m.receiveShadow = true; m.userData = { kind:'tile', index:i };
       const edgeMat = new THREE.LineBasicMaterial({ color: def.k==='prop' ? new THREE.Color(DIST[def.d].col).getHex() : 0x9ff7ff, transparent:true, opacity:.8 });
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.8,.4,4.8)), edgeMat));
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.1,.4,w+.1)), edgeMat));
       const houses = new THREE.Group(); m.add(houses);
       this.group.add(m);
-      return { i, def, ang, pos, mesh:m, edgeMat, houses, owner:null, lvl:0 };
+      return { i, def, ang, r, ring:def.ring, pos, mesh:m, edgeMat, houses, owner:null, lvl:0 };
     });
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(BOARD_R, .12, 6, 160), new THREE.MeshBasicMaterial({ color:0xffd27a, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false }));
-    rim.rotation.x = Math.PI/2; rim.position.y = .45; this.group.add(rim);
+    const glowM = c=>new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false });
+    RINGS.forEach((R0,k)=>{ const rim = new THREE.Mesh(new THREE.TorusGeometry(R0.r, .12, 6, 200), glowM([0xffd27a,0x9ff7ff,0xff8fa3][k])); rim.rotation.x = Math.PI/2; rim.position.y = .45; this.group.add(rim); });
+    // 環與環之間的連接橋（內→中→外，外環搭超迴路回起點）
+    this.tiles.forEach((t,i)=>{ const n = this.tiles[(i+1)%BN]; if (n.ring === t.ring) return;
+      const a = t.pos.clone().setY(.42), b = n.pos.clone().setY(.42), L = a.distanceTo(b), loop = t.def.k === 'loop';
+      const br = new THREE.Mesh(new THREE.BoxGeometry(loop ? .5 : 1.6, .08, L), glowM(loop ? 0xff8fa3 : 0x62dcff)); br.position.copy(a).lerp(b,.5); br.lookAt(b); this.group.add(br);
+      if (!loop){ for (let q=.2;q<.9;q+=.2){ const ar = new THREE.Mesh(new THREE.ConeGeometry(.5,1,3), glowM(0xffffff)); ar.position.copy(a).lerp(b,q).setY(.5); ar.lookAt(b); ar.rotateX(Math.PI/2); this.group.add(ar); } } });
     // 玩家
     const others = CIT_ORDER.filter(k=>k!==type).sort(()=>Math.random()-.5).slice(0,2);
     this.players = [type, ...others].map((t,idx)=>{
       const P0 = makeCitizen(t); P0.root.scale.setScalar(1.45); this.group.add(P0.root);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,8,32), new THREE.MeshBasicMaterial({ color:PHEX[idx], transparent:true, opacity:.95, blending:THREE.AdditiveBlending, depthWrite:false })); ring.rotation.x = Math.PI/2; ring.position.y = .06; P0.root.add(ring);
-      const p = { idx, type:t, human: idx===0, name: (idx===0 ? '你・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 1500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6) };
+      const p = { idx, type:t, human: idx===0, name: (idx===0 ? '你・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6) };
       this.place(p, 0); return p;
     });
-    Sfx.choice(); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。限時 10 分鐘，總資產最高者獲勝。`);
+    Sfx.choice(); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。棋盤共三圈 ${BN} 格：繞完內環走橋到中環、外環，再搭超迴路列車回起點。限時 10 分鐘，總資產最高者獲勝。`);
     this.beginTurn();
   },
   slotOffset(p){ return [-1.3, 0, 1.3][p.idx]; },
-  tilePos(i, p){ const t = this.tiles[i]; const r = BOARD_R + (p ? this.slotOffset(p) : 0); return new V3(Math.cos(t.ang)*r, .38, Math.sin(t.ang)*r); },
+  tilePos(i, p){ const t = this.tiles[i]; const r = t.r + (p ? this.slotOffset(p) : 0); return new V3(Math.cos(t.ang)*r, .38, Math.sin(t.ang)*r); },
   place(p, i){ p.pos = i; p.P.root.position.copy(this.tilePos(i,p)); this.face(p, i); },
   face(p, i){ const a = this.tiles[i].ang; p.P.root.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a)); },
   cur(){ return this.players[this.turn]; },
   say(html){ this.log.push(html); if (this.log.length > 3) this.log.shift(); $('#bMsg').innerHTML = this.log.map(l=>`<div>${l}</div>`).join(''); },
   btns(list){ $('#bBtns').innerHTML = ''; list.forEach(b=>{ const e = document.createElement('button'); e.className = 'btn ' + (b.cls||''); e.textContent = b.label; e.disabled = !!b.disabled; e.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); b.fn(); }); $('#bBtns').appendChild(e); }); },
   later(sec, fn){ this.wait = sec; this.after = fn; },
-  focus(p){ const w = p.P.root.position; ctrl.tTarget.set(w.x*.9, 2, w.z*.9); ctrl.tR = window.innerWidth < 641 ? 60 : 46; ctrl.tPh = 1.0; const a = Math.atan2(w.z, w.x); ctrl.tTh = a + Math.round((ctrl.th - a)/(Math.PI*2))*Math.PI*2; },
+  focus(p){ const w = p.P.root.position; ctrl.tTarget.set(w.x*.9, 2, w.z*.9); const rk = this.tiles.length ? this.tiles[p.pos].ring : 0; ctrl.tR = (window.innerWidth < 641 ? 60 : 46) + rk*10; ctrl.tPh = 1.0; const a = Math.atan2(w.z, w.x); ctrl.tTh = a + Math.round((ctrl.th - a)/(Math.PI*2))*Math.PI*2; },
   beginTurn(){
     if (this.checkEnd()) return;
     const p = this.cur(); this.renderPlayers(); this.focus(p);
@@ -2191,6 +2242,8 @@ const Board = {
   moveTo(p, idx){ const steps = (idx - p.pos + BN) % BN || BN; this.moveBy(p, steps); },
   stepDone(p, idx){
     p.pos = idx; Sfx.tone(520 + (idx%4)*80, .07, 'triangle', .06);
+    const td = this.tiles[idx].def;
+    if (td.k === 'gate'){ p.money += td.v; this.say(`${td.icon} ${p.name} 抵達 ${td.name}，領取 ◈${td.v}`); burst(this.tilePos(idx).setY(2), PHEX[p.idx], 24, 6, .8); }
     if (idx === 0){ const bonus = 200 + (p.type==='elder'?150:0); p.money += bonus; this.say(`🚀 ${p.name} 經過起點，領取 ◈${bonus}`); burst(this.tilePos(0).setY(2), PHEX[p.idx], 30, 7, .9); }
   },
   land(p){
@@ -2222,9 +2275,12 @@ const Board = {
       if (res === 'move') return; // 移動結束後會再次落地
       return this.endTurn(1.2);
     }
-    if (def.k === 'rest'){ p.money += 80; this.say(`🍵 ${p.name} 在茶園休息，阿婆請客 +◈80`); return this.endTurn(1); }
+    if (def.k === 'rest'){ const v = def.v || 80; p.money += v; this.say(`${def.icon} ${p.name} 在${def.name}休息，老闆請客 +◈${v}`); return this.endTurn(1); }
+    if (def.k === 'tax'){ p.money -= def.v; Sfx.fail(); this.say(`${def.icon} ${p.name} 繳交${def.name} ◈${def.v}`); return this.endTurn(1); }
+    if (def.k === 'gate'){ this.say(`${def.icon} ${p.name} 停在${def.name}。`); return this.endTurn(.8); }
+    if (def.k === 'loop'){ this.say(`🚄 ${p.name} 搭上超迴路列車，直奔內環起點！`); Sfx.exp(); this.moveTo(p, 0); return; }
     if (def.k === 'lotto'){ const v = 50 + Math.floor(Math.random()*6)*50; p.money += v; Sfx.coin(); this.say(`🎰 伊甸塔廣場樂透：${p.name} 獲得 ◈${v}！`); burst(t.pos.clone().setY(3), 0xffd27a, 50, 9, 1.1); return this.endTurn(1); }
-    if (def.k === 'storm'){ if (p.type==='drone'){ this.say(`🤖 巡檢機穩穩飛過颱風，不受影響！`); } else { p.skip = 1; this.say(`🌀 颱風警報！${p.name} 下回合暫停。`); flash = .5; Sfx.thunder(0); } return this.endTurn(1); }
+    if (def.k === 'storm'){ if (p.type==='drone'){ this.say(`🤖 巡檢機穩穩飛過${def.name.replace('警報','')}，不受影響！`); } else { p.skip = 1; this.say(`${def.icon} ${def.name}！${p.name} 下回合暫停。`); flash = .5; Sfx.thunder(0); } return this.endTurn(1); }
     this.say(`🚀 ${p.name} 停在起點。`); return this.endTurn(.8);
   },
   upCost(p,t){ return Math.round(t.def.price*.5*(p.type==='arch'?.75:1)); },
@@ -2274,6 +2330,7 @@ const Board = {
   claim(){ if (this.reward){ gain(this.reward.money, this.reward.mat); toast(`🎲 環島富翁獎金入帳：◈${fmt(this.reward.money)}・🧱${this.reward.mat}`,'gold'); this.reward = null; } },
   cleanup(){
     if (this.group){ disposeTree(this.group); this.group = null; }
+    if (this.tierVis){ tiers.forEach((t,i)=>{ t.group.visible = this.tierVis[i]; }); this.tierVis = null; }
     this.tiles = []; this.players = []; this.mv = null;
   },
   exit(){
@@ -2292,10 +2349,10 @@ const Board = {
     if (this.time <= 0 && !this.finishing && !this.mv && this.wait <= 0 && this.phase === 'roll') this.checkEnd();
     if (this.wait > 0){ this.wait -= dt; if (this.wait <= 0 && this.after){ const f = this.after; this.after = null; f(); } }
     if (this.mv){
-      const m = this.mv, p = m.p; m.q += dt/.26;
+      const m = this.mv, p = m.p; m.q += dt/(m.path.length > 12 ? .09 : .26);
       const fromIdx = m.from, toIdx = m.path[0];
       const a = this.tilePos(fromIdx,p), b = this.tilePos(toIdx,p), q = Math.min(1, m.q);
-      p.P.root.position.lerpVectors(a, b, q); p.P.root.position.y = .38 + Math.sin(q*Math.PI)*1.6; this.face(p, toIdx);
+      p.P.root.position.lerpVectors(a, b, q); p.P.root.position.y = .38 + Math.sin(q*Math.PI)*Math.min(14, 1.6 + Math.max(0, a.distanceTo(b)-9)*.5); this.face(p, toIdx);
       if (q >= 1){ this.stepDone(p, toIdx); m.from = toIdx; m.path.shift(); m.q = 0; this.focus(p);
         if (!m.path.length){ this.mv = null; p.P.root.position.copy(this.tilePos(toIdx,p)); burst(this.tilePos(toIdx).setY(1.5), PHEX[p.idx], 20, 5, .7); this.land(p); } }
     }
