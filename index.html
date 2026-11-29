@@ -665,7 +665,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <p>選一位市民當你的棋子，和兩位 AI 市民沿著浮島的內、中、外三圈道路對戰 10 分鐘。擲骰前進、買下地產、蓋小樓收租，時間到時總資產最高的人獲勝。每停一格都會跳出資訊視窗讓你決定動作，最後得到的富翁積分可以換成城市建設資源。</p>
       <div class="char-grid" id="charGrid"></div>
       <ul style="margin:0;padding-left:20px;line-height:1.8;color:#d6efe7;font-size:13px">
-        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈200、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li>
+        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈500、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li>
         <li>集滿同一區 4 塊地租金加倍；自己的地可升級三次，租金最高 11 倍。</li>
         <li>資金不足時會自動賣地，賣光仍不夠就破產出局。對局期間城市的回合倒數會暫停。</li>
       </ul>
@@ -2525,7 +2525,7 @@ const DIST = { A:{ name:'舊港區', col:'#62e6a4' }, B:{ name:'霓虹區', col:
   I:{ name:'月光港', col:'#9fa8da' }, J:{ name:'琥珀礦場', col:'#c08a4a' }, K:{ name:'翡翠梯田', col:'#9be15d' }, L:{ name:'深海研究所', col:'#2f7bff' }, O:{ name:'極光雪原', col:'#f2f2f2' }, Q:{ name:'機械城', col:'#c0c040' }, M:{ name:'星際交易所', col:'#ff4fe0' } };
 const P = (d,name,price)=>({ k:'prop', d, name, price });
 const TILE_DEF = [
-  { k:'start', name:'起點・伊甸港', icon:'🚀', note:'經過或停留領取 ◈200' },
+  { k:'start', name:'起點・伊甸港', icon:'🚀', note:'經過或停留領取 ◈500' },
   P('A','漁人碼頭',120), P('A','老街茶攤',120), { k:'chance', name:'伊甸訊號', icon:'📡', note:'抽一張機會卡' }, P('A','燈籠巷',140), P('A','曬網廣場',160),
   { k:'rest', name:'茶園休息站', icon:'🍵', note:'喝杯茶，領取 ◈80' },
   P('B','全息夜市',180), P('B','霓虹拱廊',180), { k:'chance', name:'伊甸訊號', icon:'📡', note:'抽一張機會卡' }, P('B','數據咖啡',200), P('B','不夜光橋',220),
@@ -2749,7 +2749,7 @@ const Board = {
     p.pos = idx; if (this.rate() <= 4) Sfx.tone(520 + (idx%4)*80, .07, 'triangle', .06);
     const td = this.tiles[idx].def; if (this.mv && this.mv.back) return;
     if (td.k === 'gate'){ p.money += td.v; this.say(`${td.icon} ${p.name} 抵達 ${td.name}，領取 ◈${td.v}`); burst(this.tilePos(idx).setY(2), PHEX[p.idx], 24, 6, .8); }
-    if (idx === 0){ const bonus = 200 + (p.type==='elder'?150:0); p.money += bonus; this.say(`🚀 ${p.name} 經過起點，領取 ◈${bonus}`); burst(this.tilePos(0).setY(2), PHEX[p.idx], 30, 7, .9); }
+    if (idx === 0){ const bonus = 500 + (p.type==='elder'?150:0); p.money += bonus; this.say(`🚀 ${p.name} 經過起點，領取 ◈${bonus}`); burst(this.tilePos(0).setY(2), PHEX[p.idx], 30, 7, .9); }
   },
   land(p){
     const t = this.tiles[p.pos], def = t.def; this.renderPlayers();
@@ -2839,7 +2839,7 @@ const Board = {
     if (def.k === 'rest'){ const v = def.v || 80; return show(row('休息獎勵', `◈${v}`) + cash, [{ label:`${def.icon} 休息一下，領 ◈${v}`, cls:'warm', fn:()=>{ p.money += v; Sfx.coin(); this.say(`${def.icon} 你在${def.name}休息，老闆請客 +◈${v}`); done(.6); } }]); }
     if (def.k === 'tax') return show(row('應繳金額', `◈${def.v}`) + cash, [{ label:`🧾 繳交 ◈${def.v}`, cls:'warm', fn:()=>{ p.money -= def.v; Sfx.fail(); this.say(`${def.icon} 你繳交${def.name} ◈${def.v}`); done(.6); } }]);
     if (def.k === 'storm') return show(`<p class="tc-tip">${p.type==='drone' ? '你是巡檢機，可以直接飛過去，不受影響！' : '風雨太大，下一回合要停留在這裡。'}</p>`, [{ label:'確定', cls:'warm', fn:()=>{ if (p.type!=='drone'){ p.skip = 1; flash = .5; Sfx.thunder(0); this.say(`${def.icon} ${def.name}！你下回合暫停。`); } else this.say('🤖 巡檢機穩穩飛過，不受影響！'); done(.6); } }]);
-    if (def.k === 'loop') return show(`<p class="tc-tip">搭乘列車可以直達內環起點，經過起點領 ◈200；也可以留在外環，下回合繼續逛。</p>` + cash, [
+    if (def.k === 'loop') return show(`<p class="tc-tip">搭乘列車可以直達內環起點，經過起點領 ◈500；也可以留在外環，下回合繼續逛。</p>` + cash, [
       { label:'🚄 搭列車回起點', cls:'warm', fn:()=>{ this.say('🚄 你搭上超迴路列車，直奔內環起點！'); Sfx.exp(); this.moveTo(p, 0); } },
       { label:'留在外環，結束回合', cls:'ghost', fn:()=>done() } ]);
     return show(`<p class="tc-tip">${def.note || ''}</p>` + cash, [{ label:'確定', cls:'warm', fn:()=>{ this.say(`${def.icon} 你停在${def.name}。`); done(.4); } }]);
