@@ -376,6 +376,45 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .dmg-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .dmg-item{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:13px}.dmg-item small{display:block;font-size:10.5px;color:var(--muted)}
 .clabel.dmg{border-color:rgba(255,110,80,.8);background:rgba(60,10,8,.82);color:#ffd0c0;font-weight:700;animation:blink2 1.4s steps(2) infinite}
+#gateModal{z-index:60;background:radial-gradient(ellipse at 50% 30%,rgba(5,20,28,.25),rgba(3,10,16,.7))}
+.gate{width:min(860px,100%);max-height:100%;overflow:auto;padding:22px 24px 16px;background:var(--glass-strong)}
+.gate-steps{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:14px;font-size:13px;color:var(--muted);font-weight:700}
+.gate-steps span{display:flex;align-items:center;gap:6px}.gate-steps i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.gate-steps b{width:34px;height:2px;border-radius:2px;background:var(--line)}
+.gate-steps span.on{color:var(--text)}.gate-steps span.on i{background:linear-gradient(135deg,var(--sun),var(--leaf));color:#0b1a20;border-color:transparent}
+.gate-steps span.done i{background:rgba(98,230,164,.25);border-color:var(--leaf)}
+.gate-pane[hidden]{display:none}
+.gate-lead{color:#d6efe7;line-height:1.7;margin:10px 0 16px}
+.gate-label{display:block;font-size:12px;letter-spacing:.12em;color:var(--sun);font-weight:800;margin-bottom:6px}
+.gate-input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line-strong);background:rgba(0,0,0,.28);color:var(--text);font-size:16px;font-weight:700;outline:none}
+.gate-input.shake{animation:gShake .4s}@keyframes gShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gate-input:focus{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,207,110,.2)}
+.gate-note{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.gate-btns{margin-top:16px}
+.gate-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:12.5px;cursor:pointer}
+.gate-welcome{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(98,230,164,.08);border:1px solid rgba(98,230,164,.35)}
+.gate-welcome .av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:rgba(0,0,0,.25)}
+.gate-welcome b{font-size:17px}.gate-welcome small{display:block;color:var(--muted);font-size:12px}
+.gate-h{margin:2px 0 12px}
+.gate-char{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:stretch}
+.gate-stage{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,rgba(98,230,164,.28),rgba(98,220,255,.08) 45%,rgba(0,0,0,.25) 75%);border:1px solid var(--line)}
+.gate-stage canvas{display:block;width:100%;height:100%;min-height:330px;max-height:400px;object-fit:contain;cursor:grab}
+.gate-stage-name{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:900;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.gate-chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.gate-chars button{padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--text);cursor:pointer}
+.gate-chars button span{font-size:24px}.gate-chars button.on{border-color:var(--sun);background:rgba(255,207,110,.14)}
+.gate-perk{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px;line-height:1.6}
+.gate-perk h3{margin:0 0 2px;font-size:17px}.gate-perk .q{color:var(--muted);font-style:italic;margin:4px 0 8px}
+.gate-perk .pk{display:flex;gap:8px;align-items:flex-start;margin-top:4px}.gate-perk .pk em{font-style:normal;flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;background:rgba(98,230,164,.18);color:#bff3d9}
+.gate-perk .pk em.b{background:rgba(255,207,110,.18);color:#ffe19a}
+.gate-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.gate-mode{text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s,background .15s}
+.gate-mode:hover{transform:translateY(-2px);border-color:var(--line-strong);background:rgba(255,255,255,.07)}
+.gate-mode .mi{font-size:34px}.gate-mode b{font-size:17px}.gate-mode small{color:var(--muted);font-size:12.5px;line-height:1.55}
+.gate-mode .tag{align-self:flex-start;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(98,220,255,.16);color:#bfefff}
+.gate-mode.hot{border-color:rgba(255,207,110,.6);background:linear-gradient(135deg,rgba(255,207,110,.14),rgba(98,230,164,.06))}
+@media (max-width:640px){.gate{padding:16px 14px 12px}.gate-char{grid-template-columns:1fr}.gate-stage canvas{min-height:240px;max-height:260px}.gate-steps{font-size:12px;gap:5px}.gate-steps b{width:16px}.gate-chars button{font-size:10.5px}}
+#app.gate-on #top,#app.gate-on #metrics,#app.gate-on #dock,#app.gate-on #hint,#app.gate-on #storyPill,#app.gate-on #labels{visibility:hidden}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
 #boardHud>*{pointer-events:auto}
@@ -551,7 +590,55 @@ button:disabled{cursor:not-allowed;opacity:.45}
   </nav>
 
   <!-- 開場：選擇城市 -->
-  <div class="modal open" id="startModal" role="dialog" aria-modal="true">
+  <!-- 開場：登入 → 選角色 → 選模式 -->
+  <div class="modal open" id="gateModal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate glass">
+      <div class="gate-steps" id="gateSteps"><span data-s="1"><i>1</i>登入</span><b></b><span data-s="2"><i>2</i>選角色</span><b></b><span data-s="3"><i>3</i>選模式</span></div>
+      <section class="gate-pane" data-p="1">
+        <div class="eyebrow">LUMINA POLIS · ECHOES OF TOMORROW</div>
+        <div class="start-hero" id="gateTitle">微光之都：未來的回聲</div>
+        <p class="gate-lead">2087 年，海平面上升後，人類在海上建起浮島城市。登入成為新任執政官，與中樞 AI「伊甸」一起決定城市的未來。</p>
+        <div id="gateWelcome" class="gate-welcome" hidden></div>
+        <div id="gateForm">
+          <label class="gate-label" for="gateName">執政官名稱</label>
+          <input id="gateName" class="gate-input" maxlength="12" autocomplete="nickname" placeholder="例如：小蜜蜂、Ricky、星港市長">
+          <small class="gate-note">名稱和進度只存在這台裝置的瀏覽器裡，不會上傳，也不需要密碼。</small>
+        </div>
+        <div class="row-btns gate-btns">
+          <button class="btn ghost" id="gateGuest">👤 訪客進入</button>
+          <button class="btn warm" id="gateLogin">🔑 登入</button>
+        </div>
+        <button class="gate-link" id="gateSwitch" hidden>換一位執政官</button>
+      </section>
+      <section class="gate-pane" data-p="2" hidden>
+        <div class="eyebrow">STEP 2 · CHOOSE YOUR AVATAR</div>
+        <h2 class="gate-h">選擇你的角色</h2>
+        <div class="gate-char">
+          <div class="gate-stage"><canvas id="gateCanvas" width="320" height="400" aria-label="角色 3D 預覽"></canvas><div class="gate-stage-name" id="gateCharName"></div></div>
+          <div class="gate-info">
+            <div class="gate-chars" id="gateChars"></div>
+            <div class="gate-perk" id="gatePerk"></div>
+          </div>
+        </div>
+        <div class="row-btns gate-btns">
+          <button class="btn ghost" data-gate="1">← 上一步</button>
+          <button class="btn warm" data-gate="3">就是他了 →</button>
+        </div>
+      </section>
+      <section class="gate-pane" data-p="3" hidden>
+        <div class="eyebrow">STEP 3 · CHOOSE A MODE</div>
+        <h2 class="gate-h" id="gateModeTitle">選擇遊戲模式</h2>
+        <div class="gate-modes" id="gateModes"></div>
+        <div class="row-btns gate-btns">
+          <button class="btn ghost" data-gate="2">← 換角色</button>
+          <button class="btn ghost" id="gateRules">📜 遊戲規則</button>
+        </div>
+      </section>
+      <div class="copy-note">© 2026 蜜蜂老師 規劃設計</div>
+    </div>
+  </div>
+
+  <div class="modal" id="startModal" role="dialog" aria-modal="true">
     <div class="mbox glass">
       <div class="eyebrow">LUMINA POLIS · ECHOES OF TOMORROW</div>
       <div class="start-hero">微光之都：未來的回聲</div>
@@ -559,6 +646,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <div class="city-grid" id="cityGrid"></div>
       <div class="diff-box"><span class="sec-title">難度</span><div id="diffRow" class="diff-row"></div><small id="diffDesc"></small></div>
       <div class="row-btns">
+        <button class="btn ghost" id="btnStartBack">← 返回選模式</button>
         <button class="btn ghost" id="btnStartRules">📜 先看規則</button>
         <button class="btn warm" id="btnStart">✨ 開始執政</button>
       </div>
@@ -647,7 +735,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
         <li>遊戲每 15 秒、關閉或切換網頁時都會自動存在這台裝置的瀏覽器裡，下次開啟按「▶ 繼續遊戲」即可接著玩。</li>
         <li>環島富翁對局進行中的棋盤不會存檔，存的是城市本身的進度。換裝置或清除瀏覽器資料後，存檔就不會跟著過去。</li>
       </ul>
-      <div class="row-btns"><button class="btn ghost" id="btnNewGame">🔁 清除存檔，重新開始</button><button class="btn warm" data-close="rulesModal">了解，回到城市</button></div>
+      <div class="row-btns"><button class="btn ghost" id="btnToGate">🚪 回到開場（換角色／模式）</button><button class="btn ghost" id="btnNewGame">🔁 清除存檔，重新開始</button><button class="btn warm" data-close="rulesModal">了解，回到城市</button></div>
       <div class="copy-note">© 2026 蜜蜂老師 規劃設計</div>
     </div>
   </div>
@@ -1664,6 +1752,7 @@ function production(){
   money += cl.elder.count*1.6*L('elder');
   money += cl.drone.count*1.2*L('drone'); mat += cl.drone.count*1.1*L('drone');
   money += cl.maker.count*2*L('maker'); mat += cl.maker.count*1*L('maker');
+  if (S.leader === 'maker') mat += 4;
   const lvSum = CIT_ORDER.reduce((s,k)=>s+cl[k].lv,0), mult = 1 + (lvSum-5)*.04;
   money *= mult*(.75 + S.m.pro/200); mat *= mult*(.75 + S.m.eco/200);
   return { money:Math.round(money), mat:Math.round(mat) };
@@ -1714,13 +1803,15 @@ function setPadState(p){
   p.edgeMat.color.setHex(col); p.padMat.emissive.setHex(col); p.beacon.material.color.setHex(col);
   p.beacon.visible = !p.b || sel;
 }
+const buildCost = B => { const k = S && S.leader === 'arch' ? .9 : 1; return { money:Math.round(B.cost*k), mat:Math.round(B.mat*k) }; };
+function cityTitle(c){ const n = S && S.leaderName; return `${c.icon} ${c.name}・${n ? n + ' 執政中' : '執政中'}`; }
 function buildAt(type, plotIdx){
-  const B = BUILD[type];
+  const B = BUILD[type], bc = buildCost(B);
   let p = plotIdx != null ? plots[plotIdx] : null;
   if (!p || p.b || !unlocked(p)) p = plots.find(q=>!q.b && unlocked(q));
   if (!p){ toast(S.lvl < 2 ? '浮島地塊已全部使用！可在建造面板「擴大城市基地」取得更多地塊。' : '浮島地塊已全部使用，請切換其他城市繼續建設。','bad'); Sfx.fail(); return; }
-  if (!canPay({ money:B.cost, mat:B.mat })){ toast(`資源不足：${B.name} 需要 ◈${B.cost}／🧱${B.mat}`,'bad'); Sfx.fail(); return; }
-  pay({ money:B.cost, mat:B.mat });
+  if (!canPay(bc)){ toast(`資源不足：${B.name} 需要 ◈${bc.money}／🧱${bc.mat}`,'bad'); Sfx.fail(); return; }
+  pay(bc);
   startConstruction(p, type, B.dur);
   selPlot = null; plots.forEach(setPadState);
   Sfx.click(); toast(`🏗️ 第 ${p.i+1} 號地塊開始施工：${B.icon} ${B.name}（工期 ${B.dur} 秒）`);
@@ -1797,7 +1888,7 @@ function applyCityTheme(key){
   sideMat.color.setHex(c.side); rockMat.color.setHex(c.rock);
   haloMats[1].color.setHex(c.ring2); edenGlowMat.emissive.setHex(c.ring); crystalMat.emissive.setHex(c.ring); edenGlow.material.color.setHex(c.ring);
   tiers.forEach(t=>{ if (t.mat.map) t.mat.map.dispose(); t.mat.map = tierTexture(c, t.T); t.mat.needsUpdate = true; });
-  $('#cityName').textContent = `${c.icon} ${c.name}・執政中`;
+  $('#cityName').textContent = cityTitle(c);
 }
 /* ---------------- 擴大城市基地 ---------------- */
 const unlocked = p => p.tier <= S.lvl;
@@ -1817,7 +1908,7 @@ function setLevel(n, animate){
   layCables(R); layFort();
   DEFAULT_VIEW.r = DEFAULT_VIEW.base * (.3 + .7*s);
   plots.forEach(p=>{ if (!unlocked(p) && p.b) clearPlot(p); setPadState(p); });
-  const c = CITIES[S.city]; $('#cityName').textContent = `${c.icon} ${c.name}・執政中`;
+  const c = CITIES[S.city]; $('#cityName').textContent = cityTitle(c);
 }
 function expandBase(){
   const n = S.lvl + 1; if (n > 2) return; const E = EXPAND[n];
@@ -1905,7 +1996,7 @@ function planRaids(third){ const p = [rand(240,480), rand(660,960)]; if (Math.ra
 function raidLossPct(){ return D().loss * (S.round === 1 ? .5 : 1) * (1 - S.fort.wall*.12); }
 const roundElapsed = () => ROUND_SEC - S.time;
 const raidWarn = () => 30 + S.fort.radar*15;
-function defensePower(){ return Math.round(S.lvl*20 + S.fort.turret*35 + S.fort.wall*15 + fleetPower()*.5); }
+function defensePower(){ return Math.round((S.leader === 'drone' ? 30 : 0) + S.lvl*20 + S.fort.turret*35 + S.fort.wall*15 + fleetPower()*.5); }
 function alienPower(wave){ return Math.round((90 + S.round*45 + wave*25 + rand(0,40)) * D().enemy); }
 function defenseChance(e){ const d = defensePower(); return clamp(d/(d+e), .05, .95); }
 function upgradeFort(k){
@@ -2265,7 +2356,7 @@ function toast(html, kind='', ms=3400){
 }
 function openModal(id){ $('#'+id).classList.add('open'); }
 function closeModal(id){ $('#'+id).classList.remove('open'); }
-const isPaused = () => Board.active || ['achModal','logModal','startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
+const isPaused = () => Board.active || ['gateModal','achModal','logModal','startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.click(); closeModal(b.dataset.close); }));
 let hudAcc = 0;
 function updateHUD(force){
@@ -2302,7 +2393,7 @@ function renderBuild(){
     <button class="btn warm sm" data-act="repairAll" ${canPay(dTot)?'':'disabled'}>🔧 全部修復 ◈${fmt(dTot.money)}／🧱${fmt(dTot.mat)}</button></div>
     <div class="dmg-list">${dm.map(p=>{ const B = BUILD[p.b.type], c = repairCost(p); return `<div class="dmg-item"><span>${B.icon} ${B.name}<small>第 ${p.i+1} 號地塊</small></span><button class="btn ghost sm" data-act="repair" data-i="${p.i}" ${canPay(c)?'':'disabled'}>🔧 ◈${c.money}／🧱${c.mat}</button></div>`; }).join('')}</div></div>` : '';
   return `<div class="ph"><div><h3>🏗️ 自由建造</h3><p>${head}</p></div><button class="btn ghost sm" data-act="close">收合 ✕</button></div>${dmgHtml}
-  <div class="cards">${Object.entries(BUILD).map(([k,B])=>{ const ok = S.money>=B.cost && S.mat>=B.mat && empty>0;
+  <div class="cards">${Object.entries(BUILD).map(([k,B0])=>{ const bc = buildCost(B0), B = Object.assign({}, B0, { cost:bc.money, mat:bc.mat }); const ok = S.money>=B.cost && S.mat>=B.mat && empty>0;
     return `<div class="card"><div class="ct">${B.icon} ${B.name}</div><div class="cd">${B.desc}</div>
     <div class="cost"><span style="color:${S.money>=B.cost?'var(--text)':'var(--danger)'}">◈${B.cost}</span><span style="color:${S.mat>=B.mat?'var(--text)':'var(--danger)'}">🧱${B.mat}</span><span style="color:var(--muted)">⏱${B.dur}s</span></div>
     <div class="tags"><span class="tag">◈+${B.prod.money}</span><span class="tag">🧱+${B.prod.mat}</span><span class="tag">◉+${B.pop}</span>${tagsOf(B.bonus)}</div>
@@ -2496,11 +2587,11 @@ window.addEventListener('pagehide', ()=>saveGame(true));
 $('#btnStart').addEventListener('click', ()=>{
   Sfx.init(); Sfx.choice();
   if (!S || S.city !== chosenCity || S.started) bootPreview();
-  S.started = true; S.story.nextAt = 4; closeModal('startModal');
+  S.started = true; S.story.nextAt = 4; closeModal('startModal'); Gate.apply();
   S.diff = chosenDiff; const dd = D(); S.money = Math.round(S.money*dd.res); S.mat = Math.round(S.mat*dd.res);
   S.raidPlan = planRaids(dd.third); S.nextInvAt = (150 + Math.random()*120) * dd.invGap; updateHUD(true);
   ctrl.auto = false; syncAutoBtn(); resetView();
-  toast(`${CITIES[S.city].icon} 歡迎上任，${CITIES[S.city].name}執政官！難度：${D().icon} ${D().name}。第 1 回合倒數開始。`,'gold',4200);
+  toast(`${CITIES[S.city].icon} 歡迎上任，${S.leaderName ? S.leaderName + ' ' : ''}${CITIES[S.city].name}執政官！難度：${D().icon} ${D().name}。第 1 回合倒數開始。`,'gold',4200);
   syncPill();
   let seen = false; try { seen = localStorage.getItem('lumina_tut_v2') === '1'; } catch(e){}
   if (!seen) setTimeout(()=>Tutorial.start(), 900);
@@ -2512,7 +2603,7 @@ function resetToStart(){
   if (boss){ disposeTree(boss.root); boss = null; }
   Story.cur = null; clearInterval(Story.timer); $('#story').hidden = true;
   closePanel(); bootPreview(); setStorm(false); computeEnvTarget(); ctrl.auto = true; syncAutoBtn();
-  renderCityGrid(); syncContinue(); openModal('startModal'); syncPill();
+  renderCityGrid(); syncContinue(); Gate.open(3); syncPill();
 }
 
 /* =========================================================
@@ -2535,7 +2626,7 @@ function updateGame(dt){
   // 每 10 秒：自動產出與經驗
   S.tickAcc += dt;
   if (S.tickAcc >= 10){ S.tickAcc -= 10; const pr = production(); S.rate = pr; gain(pr.money, pr.mat, Math.round(doneCount()*2 + 3));
-    CIT_ORDER.forEach(k=>{ const st = S.cit[k]; if (st.lv < 5) st.exp += 5 + st.count; });
+    CIT_ORDER.forEach(k=>{ const st = S.cit[k]; if (st.lv < 5) st.exp += (5 + st.count) * (S.leader === 'elder' ? 1.2 : 1); });
     Sfx.coin(); refreshPanel(); }
   // 劇情推進
   if (!Tutorial.active && !S.freeMode && !S.ended && !S.story.active && S.story.idx < STORY.length && S.playT >= S.story.nextAt && !S.invasion && !S.threat && !S.incoming && !$('#invModal').classList.contains('open')) Story.start(S.story.idx);
@@ -2651,7 +2742,7 @@ const TUT = [
 ];
 const Tutorial = {
   active:false, i:0, target3:null, glowEl:null, advancing:false,
-  start(){
+  start(){ if (Board.active || $('#gateModal').classList.contains('open')) return;
     if (!S || !S.started) return;
     this.active = true; this.i = 0; tutTalked = false; closePanel();
     if (Story.cur && !Story.collapsed) Story.collapse(true);
@@ -2921,7 +3012,7 @@ const Board = {
     this.players = [type, ...others].map((t,idx)=>{
       const P0 = makeCitizen(t); P0.root.scale.setScalar(1.45); this.group.add(P0.root);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1,.1,8,32), new THREE.MeshBasicMaterial({ color:PHEX[idx], transparent:true, opacity:.95, blending:THREE.AdditiveBlending, depthWrite:false })); ring.rotation.x = Math.PI/2; ring.position.y = .06; P0.root.add(ring);
-      const p = { idx, type:t, human: idx===0, name: (idx===0 ? '你・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6), pers: idx ? pers[idx-1] : null };
+      const p = { idx, type:t, human: idx===0, name: (idx===0 ? ((S && S.leaderName) || '你') + '・' : 'AI・') + ({ arch:'建築師', elite:'商務菁英', elder:'茶客長者', drone:'巡檢機', maker:'創客' })[t], money: 2500 + (t==='elite'?400:0), pos:0, skip:0, out:false, P:P0, ring, ph:rand(0,6), pers: idx ? pers[idx-1] : null };
       this.place(p, 0); return p;
     });
     this.orbs = []; for (let k=0;k<8;k++) this.spawnOrb();
@@ -3284,12 +3375,119 @@ Board.syncSpd();
 $('#bQuit').addEventListener('click', ()=>{ Sfx.click(); if (Board.quitArm > 0){ Board.quitArm = 0; Board.finishing = true; Board.results(); } else { Board.quitArm = 3; $('#bQuit').textContent = '⚠️ 扣 30%，再按確認'; toast('⚠️ 時間還沒到就結算，富翁積分會扣 30%','bad'); } });
 
 /* 啟動 */
-renderCityGrid(); renderDiff(); bootPreview(); syncContinue();
+renderCityGrid(); renderDiff(); bootPreview(); syncContinue(); setTimeout(()=>{ Gate.open(1); ctrl.auto = true; syncAutoBtn(); }, 0);
 if (window.innerWidth > 640) $('#metrics').classList.remove('collapsed');
 computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
 requestAnimationFrame(loop);
 window.__mk = makeCitizen; window.__scene = scene;
+
+/* =========================================================
+   開場：登入 → 選角色 → 選模式（資料只存在本機）
+   ========================================================= */
+const LEADER = {
+  arch:  { city:'建造費用 −10%', quote:'城市不是蓋出來的，是長出來的。' },
+  elite: { city:'開局資金 +◈400', quote:'時間就是資金，資金就是城市的氧氣。' },
+  elder: { city:'開局幸福感 +8、市民經驗 +20%', quote:'囡仔，喝杯熱茶再走，日子要慢慢過。' },
+  drone: { city:'城市防禦戰力 +30', quote:'嗶。執政官，所有防線運作正常。' },
+  maker: { city:'每 10 秒額外建材 +4', quote:'開源才是浮島的未來，代碼屬於每個人。' }
+};
+const Gate = {
+  KEY:'lumina_profile', step:1, prof:null, pv:null,
+  load(){ try { this.prof = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch(e){ this.prof = null; } if (!this.prof) this.prof = { name:'', char:'arch', guest:true }; if (!CIT[this.prof.char]) this.prof.char = 'arch'; return this.prof; },
+  save(){ try { localStorage.setItem(this.KEY, JSON.stringify(this.prof)); } catch(e){} },
+  name(){ return (this.prof && this.prof.name) || ''; },
+  open(step){ this.load(); openModal('gateModal'); $('#app').classList.add('gate-on'); this.go(step || 1); },
+  close(){ closeModal('gateModal'); $('#app').classList.remove('gate-on'); this.stopPreview(); },
+  go(n){
+    this.step = n;
+    document.querySelectorAll('#gateModal .gate-pane').forEach(p=>p.hidden = +p.dataset.p !== n);
+    document.querySelectorAll('#gateSteps span').forEach(s=>{ const k = +s.dataset.s; s.classList.toggle('on', k === n); s.classList.toggle('done', k < n); });
+    if (n === 1) this.renderLogin(); if (n === 2) this.renderChars(); else this.stopPreview(); if (n === 3) this.renderModes();
+  },
+  renderLogin(){
+    const p = this.prof, has = !!p.name;
+    $('#gateWelcome').hidden = !has; $('#gateForm').hidden = has; $('#gateSwitch').hidden = !has; $('#gateGuest').hidden = has;
+    if (has){ $('#gateWelcome').innerHTML = `<div class="av">${CIT[p.char].icon}</div><div><b>歡迎回來，${p.name.replace(/[<>&]/g,'')}</b><small>上次的角色：${CIT[p.char].name}</small></div>`; $('#gateLogin').textContent = `▶ 以 ${p.name} 繼續`; }
+    else { $('#gateLogin').textContent = '🔑 登入'; $('#gateName').value = ''; setTimeout(()=>{ try { if (innerWidth > 640) $('#gateName').focus(); } catch(e){} }, 50); }
+  },
+  login(guest){
+    if (!guest && !this.prof.name){ const v = $('#gateName').value.trim().replace(/[<>&"]/g,'').slice(0,12);
+      if (!v){ const i = $('#gateName'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); toast('請先輸入執政官名稱，或選「訪客進入」','bad'); return; }
+      this.prof.name = v; this.prof.guest = false; this.save(); }
+    if (guest){ this.prof.name = ''; this.prof.guest = true; }
+    Sfx.choice(); this.go(2);
+  },
+  renderChars(){
+    const cur = this.prof.char;
+    $('#gateChars').innerHTML = CIT_ORDER.map(k=>`<button class="${k===cur?'on':''}" data-char="${k}"><span>${CIT[k].icon}</span>${CIT[k].name.replace(/^(生態|科技|舊港|伊甸浮空|街頭)/,'').slice(0,4)}</button>`).join('');
+    const C0 = CIT[cur], L = LEADER[cur];
+    $('#gatePerk').innerHTML = `<h3>${C0.icon} ${C0.name}</h3><div class="q">「${L.quote}」</div>
+      <div class="pk"><em>城市經營</em><span>${L.city}</span></div><div class="pk"><em class="b">環島富翁</em><span>${PERK[cur]}</span></div>
+      <div class="pk"><em style="background:rgba(255,255,255,.08);color:var(--muted)">專長</em><span>${C0.note}</span></div>`;
+    $('#gateCharName').textContent = `${this.prof.name || '訪客'}・${C0.name}`;
+    this.showPreview(cur);
+  },
+  pick(k){ this.prof.char = k; this.save(); Sfx.click(); this.renderChars(); },
+  showPreview(type){
+    const cv = $('#gateCanvas');
+    if (!this.pv){ try {
+      const r = new THREE.WebGLRenderer({ canvas:cv, alpha:true, antialias:true }); r.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+      const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 320/400, .1, 100); cam.position.set(0, 2.3, 9.2); cam.lookAt(0, 1.75, 0);
+      sc.add(new THREE.HemisphereLight(0xe8f6ff, 0x3a5a4a, .95)); const d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(4,8,6); sc.add(d); const rl = new THREE.DirectionalLight(0x9fe8ff, .6); rl.position.set(-5,4,-6); sc.add(rl);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.75,.18,48), new THREE.MeshStandardMaterial({ color:0x1d3b44, metalness:.5, roughness:.35 })); disc.position.y = -.09; sc.add(disc);
+      const ringG = new THREE.Mesh(new THREE.TorusGeometry(1.7,.035,8,64), new THREE.MeshBasicMaterial({ color:0x7ff7ff })); ringG.rotation.x = Math.PI/2; ringG.position.y = .01; sc.add(ringG);
+      this.pv = { r, sc, cam, P:null, type:null, rot:.5, drag:null, raf:0 };
+      cv.addEventListener('pointerdown', e=>{ this.pv.drag = e.clientX; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', e=>{ if (this.pv.drag == null) return; this.pv.rot += (e.clientX - this.pv.drag)*.012; this.pv.drag = e.clientX; });
+      cv.addEventListener('pointerup', ()=>{ this.pv.drag = null; });
+    } catch(e){ cv.style.display = 'none'; return; } }
+    const pv = this.pv;
+    if (pv.type !== type){ if (pv.P){ pv.sc.remove(pv.P.root); disposeTree(pv.P.root); } pv.P = makeCitizen(type); pv.type = type; pv.sc.add(pv.P.root); if (pv.P.hit) pv.P.hit.visible = false;
+      if (type === 'maker'){ pv.P.root.position.x = -.35; } }
+    const W = cv.clientWidth || 300, H = cv.clientHeight || 380; pv.r.setSize(W, H, false); pv.cam.aspect = W/H; pv.cam.updateProjectionMatrix();
+    if (!pv.raf){ const t0 = performance.now(); const loop = ()=>{ if (!this.pv || !this.pv.raf) return; const t = (performance.now()-t0)/1000;
+        if (pv.drag == null) pv.rot += .006; pv.P.root.rotation.y = pv.rot;
+        if (pv.P.walk) pv.P.walk(t*.8, 0, t); else if (pv.P.body){ pv.P.body.position.y = 2.4 + Math.sin(t*2)*.2; if (pv.P.ring) pv.P.ring.rotation.z += .1; }
+        if (pv.P.dog){ pv.P.tail.rotation.y = Math.sin(t*14)*.6; }
+        pv.r.render(pv.sc, pv.cam); pv.raf = requestAnimationFrame(loop); }; pv.raf = requestAnimationFrame(loop); }
+  },
+  stopPreview(){ if (this.pv && this.pv.raf){ cancelAnimationFrame(this.pv.raf); this.pv.raf = 0; } },
+  renderModes(){
+    const sv = readSave(), nm = this.prof.name || '訪客執政官', C0 = CIT[this.prof.char];
+    $('#gateModeTitle').textContent = `${C0.icon} ${nm}，今天想怎麼玩？`;
+    const cards = [];
+    if (sv){ const c = CITIES[sv.S.city], d = new Date(sv.t);
+      cards.push(`<button class="gate-mode hot" data-mode="continue"><span class="mi">▶️</span><b>繼續上次的城市</b><small>${c.icon} ${c.name}・第 ${sv.S.round} 回合・${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</small><span class="tag">接續進度</span></button>`); }
+    cards.push(`<button class="gate-mode ${sv?'':'hot'}" data-mode="city"><span class="mi">🏙️</span><b>城市經營</b><small>選城市與難度，建設浮島、培養市民、抵禦外星掠奪，跟著劇情走向不同結局。每回合 20 分鐘。</small><span class="tag">${sv ? '開新城市（會覆蓋存檔）' : '主線劇情'}</span></button>`);
+    cards.push(`<button class="gate-mode" data-mode="board"><span class="mi">🎲</span><b>環島富翁</b><small>以${C0.name}當棋子，和兩位不同個性的 AI 繞三圈棋盤對戰 10 分鐘，積分可以換成城市資源。</small><span class="tag">快速對局</span></button>`);
+    $('#gateModes').innerHTML = cards.join('');
+  },
+  apply(){ // 新城市開局時套用角色特長
+    if (!S) return; S.leader = this.prof.char; S.leaderName = this.prof.name || '';
+    if (S.leader === 'elite') S.money += 400; if (S.leader === 'elder') S.m.har = Math.min(100, S.m.har + 8);
+    $('#cityName').textContent = cityTitle(CITIES[S.city]); updateHUD(true);
+  },
+  mode(m){
+    Sfx.init(); Sfx.choice(); Board.choice = this.prof.char;
+    if (m === 'continue'){ this.close(); if (loadGame()){ if (!S.leader){ S.leader = this.prof.char; } S.leaderName = this.prof.name || S.leaderName || ''; $('#cityName').textContent = cityTitle(CITIES[S.city]); } return; }
+    if (m === 'city'){ this.close(); renderCityGrid(); renderDiff(); syncContinue(); openModal('startModal'); return; }
+    if (m === 'board'){ this.close();
+      if (readSave()){ loadGame(); S.leaderName = this.prof.name || S.leaderName || ''; }
+      else $('#btnStart').click();
+      setTimeout(()=>{ if (Tutorial.active) Tutorial.finish(false); Board.start(this.prof.char); }, 120); }
+  }
+};
+$('#gateLogin').addEventListener('click', ()=>{ Sfx.init(); Gate.login(false); });
+$('#gateGuest').addEventListener('click', ()=>{ Sfx.init(); Gate.login(true); });
+$('#gateName').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); Sfx.init(); Gate.login(false); } });
+$('#gateSwitch').addEventListener('click', ()=>{ Sfx.click(); Gate.prof.name = ''; Gate.prof.guest = true; Gate.save(); Gate.renderLogin(); });
+$('#gateChars').addEventListener('click', e=>{ const b = e.target.closest('[data-char]'); if (b) Gate.pick(b.dataset.char); });
+document.querySelectorAll('#gateModal [data-gate]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Gate.go(+b.dataset.gate); }));
+$('#gateModes').addEventListener('click', e=>{ const b = e.target.closest('[data-mode]'); if (b) Gate.mode(b.dataset.mode); });
+$('#gateRules').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openModal('rulesModal'); });
+$('#btnStartBack').addEventListener('click', ()=>{ Sfx.click(); closeModal('startModal'); Gate.open(3); });
+$('#btnToGate').addEventListener('click', ()=>{ Sfx.click(); saveGame(true); closeModal('rulesModal'); resetToStart(); });
 
 /* =========================================================
    成就系統：跨存檔保留，解鎖時給一點城市獎勵
@@ -3479,7 +3677,7 @@ $('#hintBody').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); if (Hint
 $('#hintMin').addEventListener('click', e=>{ e.stopPropagation(); Sfx.click(); Hint.toggle(); });
 setInterval(()=>Hint.sync(), 700);
 
-window.__lumina = { Hint, Log, Ach, production, damageCity, damaged, repairAll, repairPlot, refreshPanel,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
+window.__lumina = { Gate, Hint, Log, Ach, production, damageCity, damaged, repairAll, repairPlot, refreshPanel,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
 </body>
