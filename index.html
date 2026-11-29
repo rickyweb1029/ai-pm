@@ -218,6 +218,29 @@ button:disabled{cursor:not-allowed;opacity:.45}
 #tutCheer i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:tutFall linear forwards}
 @keyframes tutFall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
 
+/* ---------- 入侵預警 ---------- */
+#prepModal .mbox{border-color:rgba(255,207,110,.6)}
+#prepModal .eyebrow{color:#ffcf6e}
+.prep-opt{border-color:rgba(255,207,110,.45);background:rgba(255,207,110,.08)}
+.prep-opt:hover:not(:disabled){background:rgba(255,207,110,.2)}
+.prep-opt small{color:#f1e2bf}
+.prep-opt .pct{font-size:14px}
+.inv-opt:disabled{opacity:.55;cursor:default}
+.inv-opt.endure{border-style:dashed;background:rgba(255,255,255,.04)}
+.prep-pv{display:grid;gap:4px}
+@media (min-width:641px){#prepOpts,.prep-pv{grid-template-columns:1fr 1fr}#prepOpts .inv-opt{padding:10px 12px}}
+#prepModal .mbox,#invModal .mbox{max-height:calc(100vh - 24px);overflow-y:auto}
+.prep-pv .pv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+.prep-pv .pv b{font-family:var(--f-display)}
+.inv-prep{font-size:12.5px;color:#ffd9a0;margin:-4px 0 10px}
+#threatBar{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(70,6,16,.82);border:1px solid rgba(255,77,94,.75);box-shadow:0 0 30px rgba(255,40,60,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13.5px;white-space:nowrap}
+#threatBar[hidden]{display:none}
+#threatBar #thIcon{font-size:20px}
+#threatBar #thEta{font-family:var(--f-display);font-weight:900;font-size:18px;color:#ff8a94}
+#threatBar small{color:#f3c4c8;font-size:11.5px}
+#threatBar.urgent #thEta{animation:blink2 .7s steps(2) infinite}
+#app.board-on #threatBar{display:none!important}
+@media (max-width:640px){#threatBar{top:152px;font-size:12px;gap:7px;padding:6px 8px 6px 10px}#threatBar #thEta{font-size:15px}#threatBar small{display:none}}
 /* ---------- 版權宣告 ---------- */
 .copy-note{margin-top:14px;text-align:center;font-size:12px;letter-spacing:.08em;color:rgba(214,239,231,.7)}
 #copyright{position:fixed;right:10px;bottom:4px;z-index:5;font-size:10.5px;letter-spacing:.06em;color:rgba(236,255,247,.85);background:rgba(8,24,30,.35);padding:2px 8px;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
@@ -309,6 +332,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 
 
 <div id="app">
+  <div id="threatBar" hidden><span id="thIcon">🛸</span><span><b id="thText">入侵逼近</b><br><small id="thPrepN">尚未整備</small></span><span id="thEta">00:45</span><button class="btn warm sm" id="thPrep">🛡️ 整備防禦</button></div>
   <div id="copyright" aria-label="版權宣告">© 2026 蜜蜂老師 規劃設計</div>
   <div id="scene" aria-label="3D 浮島城市場景"></div>
   <div id="labels"></div>
@@ -330,7 +354,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <div class="actions">
       <button class="hbtn" id="btnRules" title="遊戲規則">📜<span>規則</span></button>
       <button class="hbtn" id="btnBoard" title="環島富翁：選角色繞城市玩 10 分鐘">🎲<span>富翁</span></button>
-      <button class="hbtn danger" id="btnInvade" title="觸發隨機入侵事件">🚨<span>入侵</span></button>
+      <button class="hbtn danger" id="btnInvade" title="防禦雷達：查看入侵預警與整備">🛡️<span>防禦</span></button>
       <button class="hbtn" id="btnSettle" title="提前結算本回合">⏭️<span>結算</span></button>
       <button class="hbtn" id="btnMute" title="音效開關" aria-label="音效開關">🔊</button>
     </div>
@@ -450,7 +474,9 @@ button:disabled{cursor:not-allowed;opacity:.45}
       </ul>
       <h4>七、🚨 隨機入侵事件</h4>
       <ul>
-        <li>🛸 外星人入侵、⚡ 電磁巨構入侵、🌀 虛空霸主入侵會隨機發生，也可用「🚨 入侵」或掠奪戰面板手動模擬。</li>
+        <li>🛸 外星人入侵、⚡ 電磁巨構入侵、🌀 虛空霸主入侵由系統隨機觸發，無法手動召喚。</li>
+        <li>雷達會提前約 40～55 秒預警。這段時間可以整備防禦：🛡️ 城市護盾（成功率 +15%）、🚀 艦隊緊急整備（戰力 +60）、🏃 疏散市民（失敗損失減半）、📨 外交拖延（多爭取 30 秒）。</li>
+        <li>敵軍抵達後，從四種方案中決定怎麼應對：花資源穩守、艦隊迎擊、特殊策略，或堅守待援直接承受損失。也可以在預警期間按「立即迎戰」提早開打。</li>
         <li>每次提供 3 種應對策略：保證成功但收益較低、依戰力判定的高風險高報酬、依城市指標判定的特殊策略。</li>
       </ul>
       <h4>八、📖 劇情與結局</h4>
@@ -494,7 +520,22 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <div class="eyebrow">⚠ EMERGENCY · 城市緊急狀態</div>
       <h2 id="invTitle">外星人入侵</h2>
       <p id="invDesc"></p>
+      <div id="invPrep" class="inv-prep"></div>
       <div id="invOpts" style="display:grid;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- 入侵預警與整備 -->
+  <div class="modal" id="prepModal" role="dialog" aria-modal="true">
+    <div class="mbox glass">
+      <div class="eyebrow">📡 RADAR WARNING · 入侵預警</div>
+      <h2 id="prepTitle">入侵預警</h2>
+      <p id="prepDesc"></p>
+      <div class="sec-title" style="margin:6px 0">整備防禦（每項限一次）</div>
+      <div id="prepOpts" style="display:grid;gap:8px"></div>
+      <div class="sec-title" style="margin:14px 0 6px">敵軍抵達後的應對方案・目前預估成功率</div>
+      <div id="prepPreview" class="prep-pv"></div>
+      <div class="row-btns"><button class="btn ghost" data-close="prepModal">先回城市，繼續準備</button><button class="btn red" id="btnPrepGo">⚔️ 立即迎戰</button></div>
     </div>
   </div>
 
@@ -1278,7 +1319,7 @@ function newState(cityKey){
     money:c.money, mat:c.mat, pop:c.pop, m:Object.assign({}, c.m), cities:{},
     cit:{ arch:{lv:1,exp:0,count:3}, elite:{lv:1,exp:0,count:3}, elder:{lv:1,exp:0,count:3}, drone:{lv:1,exp:0,count:3}, maker:{lv:1,exp:0,count:3} },
     fleet:0, lvl:2, stats:{money:0,mat:0,built:0,up:0}, story:{ idx:0, active:false, nextAt:6 }, freeMode:false, ended:false,
-    invasion:null, nextInvAt:240, raidCD:0, storm:false, timeKey:c.time, rate:{money:0,mat:0}, lastBeep:-1 };
+    invasion:null, threat:null, nextInvAt:150 + Math.random()*120, raidCD:0, storm:false, timeKey:c.time, rate:{money:0,mat:0}, lastBeep:-1 };
 }
 function initSnapshot(key){ const c = CITIES[key]; const p = new Array(plots.length).fill(null); [2,6,10].forEach((i,k)=>{ p[i] = { type:c.start[k], done:true, t:0, dur:0 }; }); return { m:Object.assign({}, c.m), plots:p, lvl:2 }; }
 
@@ -1316,7 +1357,7 @@ function fleetPower(){
   return Math.round(p);
 }
 function enemyPower(key){ return Math.round(CITIES[key].def + ((S.cities[key]||{}).lvl ?? 2)*30 + snapDone(key)*15 + S.round*12 + 40); }
-function fleetChance(enemy){ const p = fleetPower(); return clamp(p/(p+enemy), .05, .95); }
+function fleetChance(enemy){ const p = fleetPower() + (S._invPrep && S._invPrep.fleet ? 60 : 0); return clamp(p/(p+enemy), .05, .95); }
 const expNeed = lv => 50 + lv*30;
 
 /* ---------------- 建築：施工與完工 ---------------- */
@@ -1531,28 +1572,77 @@ function laserBattle(enemyColor, dur, done){
     end(){ crafts.forEach(c=>burst(c.position.clone(), 0xff6a3a, 30, 9, 1)); disposeTree(g); done && done(); } });
 }
 
-/* ---------------- 入侵事件 ---------------- */
-function startInvasion(kind){
+/* ---------------- 入侵事件：系統隨機觸發 → 雷達預警 → 玩家整備 → 選擇應對 ---------------- */
+const PREP = {
+  shield:{ icon:'🛡️', name:'升起城市護盾', desc:'所有應對方案成功率 +15%', cost:{money:220} },
+  fleet:{ icon:'🚀', name:'艦隊緊急整備', desc:'本次迎擊的艦隊戰力 +60', cost:{money:180, mat:80} },
+  evac:{ icon:'🏃', name:'疏散市民到避難所', desc:'應對失敗時損失減半（幸福 −2）', cost:{mat:120}, fx:{har:-2} },
+  stall:{ icon:'📨', name:'外交拖延', desc:'敵軍抵達時間延後 30 秒，多爭取整備時間', cost:{money:150} }
+};
+const ENDURE = { label:'堅守待援，承受損失', desc:'不花資源、不擲判定，城市直接承受一波攻擊', endure:true, chance:()=>1, fx:{money:-220, mat:-90, har:-4} };
+function invOpts(kind){ return [...INV[kind].opts, ENDURE]; }
+function invChance(o, prep){ S._invPrep = prep; const c = o.chance(); S._invPrep = null; return (c >= 1 || o.endure) ? c : Math.min(.97, c + (prep && prep.shield ? .15 : 0)); }
+function startThreat(kind){
+  if (!S || !S.started || S.invasion || S.threat) return;
+  if (!kind) kind = pick(Object.keys(INV));
+  const eta = Math.round(rand(40, 55));
+  S.threat = { kind, eta, total:eta, prep:{}, stalled:false };
+  Sfx.alarm(); flash = .3; syncThreatBar();
+  toast(`📡 雷達警報：偵測到 ${INV[kind].icon} ${INV[kind].name}，約 ${eta} 秒後抵達！`,'bad',4200);
+  openPrep();
+}
+function openPrep(){
+  const th = S.threat; if (!th) return; const I = INV[th.kind];
+  $('#prepTitle').textContent = `${I.icon} ${I.name}・預計 ${Math.ceil(th.eta)} 秒後抵達`;
+  $('#prepDesc').textContent = I.desc + ' 趁敵軍抵達前整備防禦，再決定要怎麼迎戰。';
+  $('#prepOpts').innerHTML = Object.entries(PREP).map(([k,P])=>{ const done = th.prep[k] || (k==='stall' && th.stalled); const ok = canPay(P.cost);
+    const c = [P.cost.money?`◈${P.cost.money}`:'', P.cost.mat?`🧱${P.cost.mat}`:''].filter(Boolean).join(' ');
+    return `<button class="inv-opt prep-opt" data-prep="${k}" ${done||!ok?'disabled':''}><span><b>${P.icon} ${P.name}</b><small>${P.desc}${!done&&!ok?'（資源不足）':''}</small></span><span class="pct">${done?'✓ 完成':c}</span></button>`; }).join('');
+  $('#prepPreview').innerHTML = invOpts(th.kind).map((o,i)=>{ const ch = Math.round(invChance(o, th.prep)*100);
+    return `<div class="pv"><span>${['①','②','③','④'][i]} ${o.label}</span><b>${o.endure?'必定承受':ch+'%'}</b></div>`; }).join('');
+  openModal('prepModal');
+}
+function buyPrep(k){
+  const th = S.threat, P = PREP[k]; if (!th || th.prep[k] || !canPay(P.cost)) return;
+  pay(P.cost); if (P.fx) applyFx(P.fx);
+  if (k === 'stall'){ th.stalled = true; th.eta += 30; th.total += 30; }
+  else th.prep[k] = true;
+  Sfx.build(); toast(`${P.icon} ${P.name}完成`,'good'); updateHUD(true); syncThreatBar(); openPrep();
+}
+function syncThreatBar(){
+  const bar = $('#threatBar'), th = S && S.threat; bar.hidden = !th; if (!th) return;
+  const I = INV[th.kind]; $('#thIcon').textContent = I.icon; $('#thText').textContent = `${I.name}逼近`;
+  $('#thEta').textContent = mmss(Math.max(0, th.eta)); bar.classList.toggle('urgent', th.eta <= 10);
+  $('#thPrepN').textContent = Object.keys(th.prep).length ? `已整備 ${Object.keys(th.prep).map(k=>PREP[k].icon).join('')}` : '尚未整備';
+}
+function launchThreat(){
+  const th = S.threat; if (!th) return; S.threat = null; closeModal('prepModal'); syncThreatBar();
+  startInvasion(th.kind, th.prep);
+}
+function startInvasion(kind, prep){
   if (!S || !S.started) return;
   if (S.invasion){ toast('城市已處於入侵警戒中！','bad'); return; }
   if (!kind) kind = pick(Object.keys(INV));
-  S.invasion = { kind }; const I = INV[kind];
+  S.invasion = { kind, prep: prep || {} }; const I = INV[kind];
   boss = I.build(); scene.add(boss.root); boss.root.scale.setScalar(.01);
   FX.add({ dur:1.4, update(p){ const e = 1-Math.pow(1-p,3); boss && boss.root.scale.setScalar(.01 + e*.99); } });
   computeEnvTarget(); Sfx.alarm(); flash = .6; closePanel();
   ctrl.track = null; ctrl.tTarget.set(0,22,0); ctrl.tR = Math.max(ctrl.tR, 125); ctrl.tPh = 1.25;
   $('#invTitle').textContent = `${I.icon} ${I.name}`; $('#invDesc').textContent = I.desc;
   const box = $('#invOpts'); box.innerHTML = '';
-  I.opts.forEach((o,i)=>{ const ch = o.chance(); const ok = !o.cost || canPay(o.cost);
-    const b = document.createElement('button'); b.className = 'inv-opt'; b.disabled = !ok;
-    b.innerHTML = `<span><b>${['①','②','③'][i]} ${o.label}</b><small>${o.desc}${ok?'':'（資源不足）'}</small></span><span class="pct">${Math.round(ch*100)}%</span>`;
+  const pr = S.invasion.prep, tags = Object.keys(pr).map(k=>`${PREP[k].icon} ${PREP[k].name}`);
+  $('#invPrep').innerHTML = tags.length ? `已完成整備：${tags.join('・')}` : '沒有事先整備，只能靠臨場應對。';
+  invOpts(kind).forEach((o,i)=>{ const ch = invChance(o, pr); const ok = !o.cost || canPay(o.cost);
+    const b = document.createElement('button'); b.className = 'inv-opt' + (o.endure ? ' endure' : ''); b.disabled = !ok;
+    b.innerHTML = `<span><b>${['①','②','③','④'][i]} ${o.label}</b><small>${o.desc}${pr.evac && o.endure ? '（已疏散，損失減半）' : ''}${ok?'':'（資源不足）'}</small></span><span class="pct">${o.endure ? '—' : Math.round(ch*100)+'%'}</span>`;
     b.addEventListener('click', ()=>resolveInvasion(i)); box.appendChild(b); });
   openModal('invModal');
 }
 function resolveInvasion(i){
-  const I = INV[S.invasion.kind], o = I.opts[i];
+  const I = INV[S.invasion.kind], o = invOpts(S.invasion.kind)[i], pr = S.invasion.prep || {};
   if (o.cost){ if (!canPay(o.cost)) return; pay(o.cost); }
-  const win = Math.random() < o.chance();
+  const win = !o.endure && Math.random() < invChance(o, pr);
+  const soften = fx => { if (!fx || !pr.evac) return fx; const r = {}; for (const k in fx) r[k] = fx[k] < 0 ? Math.round(fx[k]/2) : fx[k]; return r; };
   closeModal('invModal'); Sfx.choice();
   const targets = boss ? boss.targets : [];
   const b = boss; boss = null;
@@ -1561,9 +1651,10 @@ function resolveInvasion(i){
       targets.forEach((tg,k)=>{ if (k%2===0 || Math.random()<.5){ const w = new V3(); tg.getWorldPosition(w); beams.add(beamMesh(new V3(0,35.5,0), w, 0x62dcff, .28)); if (Math.random()<.3) burst(w, 0x9ff7ff, 14, 5, .5); } }); }
       if (p > .6){ const s = Math.max(.001, 1 - (p-.6)/.4); b.root.scale.setScalar(s); } },
     end(){ targets.forEach(tg=>{ const w = new V3(); tg.getWorldPosition(w); burst(w, 0xffd27a, 30, 10, 1.1); }); disposeTree(beams); disposeTree(b.root);
-      S.invasion = null; S.nextInvAt = S.playT + rand(220, 360); computeEnvTarget(); ctrl.tTarget.set(0,6,0); ctrl.tPh = DEFAULT_VIEW.ph;
-      const fx = win ? o.win : o.lose; const txt = applyFx(fx);
-      if (win){ Sfx.build(); toast(`✅ ${I.name}已擊退！${o.winText||''}<br>${txt}`,'good',5200); }
+      S.invasion = null; S.nextInvAt = S.playT + rand(200, 340); computeEnvTarget(); ctrl.tTarget.set(0,6,0); ctrl.tPh = DEFAULT_VIEW.ph;
+      const fx = o.endure ? soften(o.fx) : win ? o.win : soften(o.lose); const txt = applyFx(fx);
+      if (o.endure){ Sfx.fail(); toast(`🛡️ 城市撐過了${I.name}，敵軍自行撤離。${pr.evac?'市民已提前疏散，損失減半。':''}<br>${txt}`,'gold',5200); }
+      else if (win){ Sfx.build(); toast(`✅ ${I.name}已擊退！${o.winText||''}<br>${txt}`,'good',5200); }
       else { Sfx.fail(); toast(`⚠️ 應對失利：${o.loseText||''}<br>${txt}`,'bad',5200); }
       refreshPanel(); } });
 }
@@ -1714,7 +1805,7 @@ function toast(html, kind='', ms=3400){
 }
 function openModal(id){ $('#'+id).classList.add('open'); }
 function closeModal(id){ $('#'+id).classList.remove('open'); }
-const isPaused = () => Board.active || ['startModal','rulesModal','settleModal','endModal','boardModal'].some(id=>$('#'+id).classList.contains('open'));
+const isPaused = () => Board.active || ['startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.click(); closeModal(b.dataset.close); }));
 let hudAcc = 0;
 function updateHUD(force){
@@ -1770,7 +1861,7 @@ function renderRaid(){
     return `<div class="card"><div class="ct">${E.icon} ${E.name}</div><div class="cd">${E.tag}</div><div class="swatch" style="background:${E.swatch}"></div>
     <div class="cost"><span>敵方戰力 ${ep}</span><span class="winrate" style="color:${col}">預估勝率 ${ch}%</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-act="switch" data-k="${k}">🔁 切換經營</button><button class="btn red sm" data-act="raid" data-k="${k}" ${S.raidCD>0||S.invasion?'disabled':''}>⚔️ 掠奪戰</button></div></div>`; }).join('')}</div>
-  <div class="inv-sim"><span class="sec-title" style="margin-right:4px">Invasion Drill</span>${Object.entries(INV).map(([k,I])=>`<button class="btn red sm" data-act="inv" data-k="${k}" ${S.invasion?'disabled':''}>${I.icon} 模擬${I.name}</button>`).join('')}</div>`;
+  <div class="inv-sim"><span class="sec-title" style="margin-right:4px">Invasion Radar</span><span style="font-size:12.5px;color:var(--muted)">${S.threat ? `${INV[S.threat.kind].icon} ${INV[S.threat.kind].name}將於 ${Math.ceil(S.threat.eta)} 秒後抵達，請盡快整備！` : '入侵由系統隨機觸發，雷達會提前預警。艦隊戰力越高，迎擊勝率越高。'}</span></div>`;
 }
 $('#panelBody').addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; Sfx.init();
@@ -1784,14 +1875,19 @@ $('#panelBody').addEventListener('click', e=>{
   else if (act==='expand') expandBase();
   else if (act==='switch') switchCity(k);
   else if (act==='raid') raidCity(k);
-  else if (act==='inv') startInvasion(k);
 });
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openTab(t.dataset.tab); }));
 
 /* 頂部按鈕與環境切換 */
 $('#btnRules').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openModal('rulesModal'); });
 $('#btnStartRules').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openModal('rulesModal'); });
-$('#btnInvade').addEventListener('click', ()=>{ Sfx.init(); startInvasion(); });
+$('#btnInvade').addEventListener('click', ()=>{ Sfx.init(); Sfx.click();
+  if (S.threat) return openPrep();
+  if (S.invasion) return toast('入侵進行中，請在緊急狀態視窗選擇應對方式。','bad');
+  toast(`📡 雷達持續掃描中，目前沒有異常訊號。<br>艦隊戰力 ${fleetPower()}：可在「⚔️ 掠奪戰」面板強化艦隊，為下一次入侵做準備。`); });
+$('#thPrep').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openPrep(); });
+$('#prepOpts').addEventListener('click', e=>{ const b = e.target.closest('[data-prep]'); if (b && !b.disabled) buyPrep(b.dataset.prep); });
+$('#btnPrepGo').addEventListener('click', ()=>{ Sfx.init(); launchThreat(); });
 $('#btnSettle').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); if (S.started) openSettlement(true); });
 $('#btnMute').addEventListener('click', ()=>{ Sfx.init(); Sfx.muted = !Sfx.muted; $('#btnMute').textContent = Sfx.muted ? '🔇' : '🔊'; if (!Sfx.muted) Sfx.click(); });
 document.querySelectorAll('#timeChips .chip').forEach(c=>c.addEventListener('click', ()=>{ Sfx.init(); setTime(c.dataset.time); }));
@@ -1900,9 +1996,10 @@ function updateGame(dt){
     CIT_ORDER.forEach(k=>{ const st = S.cit[k]; if (st.lv < 5) st.exp += 5 + st.count; });
     Sfx.coin(); refreshPanel(); }
   // 劇情推進
-  if (!Tutorial.active && !S.freeMode && !S.ended && !S.story.active && S.story.idx < STORY.length && S.playT >= S.story.nextAt && !S.invasion && !$('#invModal').classList.contains('open')) Story.start(S.story.idx);
+  if (!Tutorial.active && !S.freeMode && !S.ended && !S.story.active && S.story.idx < STORY.length && S.playT >= S.story.nextAt && !S.invasion && !S.threat && !$('#invModal').classList.contains('open')) Story.start(S.story.idx);
   // 隨機入侵
-  if (!S.invasion && !raidFx && !Tutorial.active && S.playT >= S.nextInvAt && !S.story.active){ if (Math.random() < .5) startInvasion(); else S.nextInvAt = S.playT + rand(40, 90); }
+  if (!S.invasion && !S.threat && !raidFx && !Tutorial.active && S.playT >= S.nextInvAt && !S.story.active) startThreat();
+  if (S.threat){ S.threat.eta -= dt; syncThreatBar(); if (S.threat.eta <= 0 && !S.story.active && !raidFx) launchThreat(); }
   pillAcc += dt; if (pillAcc > .5){ pillAcc = 0; syncPill(); }
 }
 const tmpV = new V3();
@@ -1972,7 +2069,7 @@ const TUT = [
   { title:'選擇建築，開始施工', el:'#panel', enter:()=>{ if (curTab !== 'build') openTab('build'); }, text:'四種建築各有專長。按「建造」後會扣除資源，全息線框會逐步向上生長，倒數結束即完工。浮島共有三圈、48 個地塊，可以盡情規劃。', wait:()=>plots.some(p=>p.b && !p.b.done), waitText:'🏗️ 請按任一張卡片的「建造」' },
   { title:'傾聽市民心聲', world:'citizen', enter:()=>{ closePanel(); }, text:'浮島上的市民會一直走動。點擊光柱跟著的那位市民，可以聽到心聲並獲得 +15 EXP，經驗集滿就能培訓升級。', wait:()=>tutTalked, waitText:'👆 請點擊光柱下方正在走動的市民' },
   { title:'經營面板', el:'#dock .tabs', text:'「建造」自由蓋樓、「市民」培訓與邀請登島、「掠奪戰」強化艦隊並挑戰其他三座城市，也能在那裡切換執政城市。' },
-  { title:'快捷按鈕', el:'#top .actions', text:'📜 規則說明書、🚨 模擬入侵事件、⏭️ 提前結算回合、🔊 音效開關。隨機入侵發生時，記得從三種策略中選一個應對。' },
+  { title:'快捷按鈕', el:'#top .actions', text:'📜 規則說明書、🛡️ 防禦雷達、⏭️ 提前結算回合、🔊 音效開關。入侵由系統隨機觸發，雷達預警後你有幾十秒整備防禦，再決定怎麼迎戰。' },
   { title:'準備就緒！', text:'劇情即將開始，伊甸和市民們會請你做出影響城市命運的抉擇。祝你帶領浮島走向最溫柔的未來。', final:true }
 ];
 const Tutorial = {
@@ -2395,7 +2492,7 @@ if (window.innerWidth > 640) $('#metrics').classList.remove('collapsed');
 computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
 requestAnimationFrame(loop);
-window.__lumina = { get S(){ return S; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
+window.__lumina = { get S(){ return S; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
 </body>
