@@ -331,6 +331,20 @@ button:disabled{cursor:not-allowed;opacity:.45}
 @keyframes tabFlash{0%,50%{box-shadow:0 0 0 2px var(--sun),0 0 22px rgba(255,207,110,.7)}100%{box-shadow:none}}
 #app.board-on #hint{display:none!important}
 @media (max-width:640px){#hint{top:156px;left:max(12px,env(safe-area-inset-left,0px));right:auto;width:auto;max-width:calc(100% - 24px)}#hintBody{padding:7px 4px 7px 10px;gap:8px}#hintIcon{font-size:20px}#hint .ht small{display:none}#hint .ht b{font-size:13px}#hint .ht em{font-size:11px}#hint.min{left:auto;right:max(12px,env(safe-area-inset-right,0px))}}
+#btnLog{position:relative}
+#logBadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff4d5e;color:#fff;font:900 11px/18px var(--f-display,system-ui);font-style:normal;text-align:center;box-shadow:0 0 10px rgba(255,77,94,.6)}
+#logBadge[hidden]{display:none}
+#logModal .mbox{width:min(640px,100%);display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+#logFilters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#logFilters .chip{padding:6px 12px;font-size:13px;font-weight:700;color:var(--text)}
+#logFilters .chip i{font-style:normal;opacity:.65;font-size:11px;margin-left:2px}
+#logList{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+.log-round{position:sticky;top:0;z-index:1;margin-top:6px;padding:4px 10px;font-size:11.5px;font-weight:900;letter-spacing:.1em;color:var(--sun);background:rgba(10,30,38,.92);border-radius:8px}
+.log-row{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.035);border-left:3px solid rgba(255,255,255,.18);font-size:13px;line-height:1.45}
+.log-row.good{border-left-color:var(--leaf,#62e6a4)}.log-row.bad{border-left-color:#ff4d5e;background:rgba(255,77,94,.06)}.log-row.gold{border-left-color:var(--sun,#ffcf6e)}
+.log-row .lt{flex:none;font-size:11.5px;color:var(--muted);padding-top:1px;min-width:40px}
+.log-row .lx{min-width:0}
+.log-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
 #boardHud>*{pointer-events:auto}
@@ -439,6 +453,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     </div>
     <div class="actions">
       <button class="hbtn" id="btnRules" title="遊戲規則">📜<span>規則</span></button>
+      <button class="hbtn" id="btnLog" title="事件紀錄：回顧建設、戰鬥與劇情">🗒️<span>紀錄</span><em id="logBadge" hidden>0</em></button>
       <button class="hbtn" id="btnBoard" title="環島富翁：選角色繞城市玩 10 分鐘">🎲<span>富翁</span></button>
       <button class="hbtn danger" id="btnInvade" title="防禦雷達：查看入侵預警與整備">🛡️<span>防禦</span></button>
       <button class="hbtn" id="btnSettle" title="提前結算本回合">⏭️<span>結算</span></button>
@@ -524,7 +539,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <div class="mbox glass rules">
       <div class="eyebrow">CITY CHARTER</div>
       <h2>📜 遊戲規則說明書</h2>
-      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。</p>
+      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。錯過了通知？按上方「🗒️ 紀錄」可以回顧建設、戰鬥與事件，紅點是新紀錄的數量。</p>
       <h4>一、四大核心指標（0～100）</h4>
       <ul>
         <li>💹 繁榮度：提升資金產出倍率與艦隊戰力。🌱 生態值：提升建材產出倍率。</li>
@@ -605,6 +620,15 @@ button:disabled{cursor:not-allowed;opacity:.45}
   </div>
 
   <!-- 回合結算 -->
+  <div class="modal" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="mbox glass">
+      <div class="eyebrow">EVENT LOG</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="logTitle" style="margin:0;flex:1">🗒️ 事件紀錄</h2><button class="btn ghost sm" data-close="logModal">關閉 ✕</button></div>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 10px">最新的在最上面，時間是當時的回合倒數。紀錄會跟著存檔保留最近 150 筆；打開時遊戲暫停。</p>
+      <div id="logFilters"><button class="chip" data-f="all">全部 <i>0</i></button><button class="chip" data-f="war">⚔️ 戰鬥 <i>0</i></button><button class="chip" data-f="build">🏗️ 建設 <i>0</i></button><button class="chip" data-f="ev">📖 事件 <i>0</i></button></div>
+      <div id="logList"></div>
+    </div>
+  </div>
   <div class="modal" id="settleModal" role="dialog" aria-modal="true">
     <div class="mbox glass">
       <div class="eyebrow" id="settleEyebrow">ROUND REPORT</div>
@@ -2054,13 +2078,14 @@ $('#btnRestart').addEventListener('click', ()=>{ Sfx.click(); closeModal('endMod
    ========================================================= */
 const mmss = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function toast(html, kind='', ms=3400){
+  try { Log.fromToast(html, kind); } catch(e){}
   const box = $('#toasts'); const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = html; box.appendChild(t);
   while (box.children.length > 4) box.firstChild.remove();
   setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 400); }, ms);
 }
 function openModal(id){ $('#'+id).classList.add('open'); }
 function closeModal(id){ $('#'+id).classList.remove('open'); }
-const isPaused = () => Board.active || ['startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
+const isPaused = () => Board.active || ['logModal','startModal','rulesModal','settleModal','endModal','boardModal','prepModal'].some(id=>$('#'+id).classList.contains('open'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.click(); closeModal(b.dataset.close); }));
 let hudAcc = 0;
 function updateHUD(force){
@@ -2179,6 +2204,7 @@ function openSettlement(manual){
   $('#stMoney').textContent = fmt(st.money); $('#stMat').textContent = fmt(st.mat); $('#stBuilt').textContent = st.built; $('#stUp').textContent = st.up;
   $('#settleBonus').innerHTML = `評等 <b>${grade}</b> 回合獎金：<b>◈${bonus.money}</b>・<b>🧱${bonus.mat}</b>。下一回合將重新計時 20:00，敵方城市戰力也會隨回合提升。`;
   $('#btnNextRound').textContent = `領取獎金，進入第 ${S.round+1} 回合`;
+  Log.add(`📊 第 ${S.round} 回合結算：評等 <b>${grade}</b>，獎金 ◈${bonus.money}・🧱${bonus.mat}`, 'gold', 'ev');
   Sfx.build(); openModal('settleModal');
 }
 $('#btnNextRound').addEventListener('click', ()=>{
@@ -2989,6 +3015,46 @@ requestAnimationFrame(loop);
 window.__mk = makeCitizen;
 
 /* =========================================================
+   事件紀錄：自動收集重要通知，可依類別回顧
+   ========================================================= */
+const Log = {
+  MAX: 150, filter: 'all', unread: 0,
+  SKIP: /^(💾 遊戲進度|🎥|📍|⏱️ 本回合剩下|⚠️ 時間還沒到|🎓|✅ 引導|已略過|💾 已讀取)/,
+  CAT: { war:/掠奪|入侵|守城|艦隊|砲塔|城牆|雷達|整備|敵軍|戰力|👾|🛸|⚔️|💥|🏰|🚨|🛡️/, build:/施工|完工|擴建|擴大|培訓|登島|地塊|🏗️|🏝️|⬆️/ },
+  list(){ if (!S) return []; if (!Array.isArray(S.log)) S.log = []; return S.log; },
+  plain(h){ const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g,' ').trim(); },
+  fromToast(html, kind){
+    if (!S || !S.started || Board.active || Tutorial.active) return;
+    const txt = this.plain(html); if (!txt || this.SKIP.test(txt)) return;
+    if (/^[一-鿿A-Za-z0-9]/.test(txt)) return;          // 不是以圖示開頭的多半是操作提醒（資源不足、冷卻中），不記錄
+    this.add(html, kind);
+  },
+  add(html, kind='', cat){
+    if (!S) return; const L = this.list();
+    const txt = this.plain(html);
+    if (!cat) cat = this.CAT.war.test(txt) ? 'war' : this.CAT.build.test(txt) ? 'build' : 'ev';
+    const last = L[L.length-1]; if (last && last.h === html && last.r === S.round && Math.abs(last.e - roundElapsed()) < 3) return;
+    L.push({ r:S.round, e:Math.round(roundElapsed()), k:kind, c:cat, h:html.replace(/<br\s*\/?>/gi,' ') });
+    if (L.length > this.MAX) L.splice(0, L.length - this.MAX);
+    if ($('#logModal').classList.contains('open')) this.render(); else { this.unread = Math.min(99, this.unread + 1); this.badge(); }
+  },
+  badge(){ const b = $('#logBadge'); b.hidden = !this.unread; b.textContent = this.unread > 9 ? '9+' : this.unread; },
+  open(){ this.unread = 0; this.badge(); this.render(); openModal('logModal'); },
+  render(){
+    const L = this.list(), f = this.filter;
+    const cnt = c => L.filter(x=>c==='all'||x.c===c).length;
+    document.querySelectorAll('#logFilters .chip').forEach(b=>{ b.classList.toggle('on', b.dataset.f===f); b.querySelector('i').textContent = cnt(b.dataset.f); });
+    const rows = L.filter(x=>f==='all'||x.c===f).slice().reverse();
+    let html = '', cur = null;
+    rows.forEach(x=>{ if (x.r !== cur){ cur = x.r; html += `<div class="log-round">第 ${x.r} 回合</div>`; }
+      html += `<div class="log-row ${x.k||''}"><span class="lt mono">${mmss(Math.max(0, ROUND_SEC - x.e))}</span><span class="lx">${x.h}</span></div>`; });
+    $('#logList').innerHTML = html || `<div class="log-empty">目前還沒有${f==='all'?'':'這一類的'}紀錄。建造、培訓、掠奪戰、入侵與結算都會自動記在這裡。</div>`;
+  }
+};
+$('#btnLog').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Log.open(); });
+document.querySelectorAll('#logFilters .chip').forEach(b=>b.addEventListener('click', ()=>{ Sfx.click(); Log.filter = b.dataset.f; Log.render(); }));
+
+/* =========================================================
    目標提示：角落常駐「下一步建議」
    ========================================================= */
 const Hint = {
@@ -3041,7 +3107,7 @@ $('#hintBody').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); if (Hint
 $('#hintMin').addEventListener('click', e=>{ e.stopPropagation(); Sfx.click(); Hint.toggle(); });
 setInterval(()=>Hint.sync(), 700);
 
-window.__lumina = { Hint,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
+window.__lumina = { Hint, Log,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
 </body>
