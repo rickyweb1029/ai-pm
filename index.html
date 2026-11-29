@@ -665,7 +665,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <p>選一位市民當你的棋子，和兩位 AI 市民沿著浮島的內、中、外三圈道路對戰 10 分鐘。擲骰前進、買下地產、蓋小樓收租，時間到時總資產最高的人獲勝。每停一格都會跳出資訊視窗讓你決定動作，最後得到的富翁積分可以換成城市建設資源。</p>
       <div class="char-grid" id="charGrid"></div>
       <ul style="margin:0;padding-left:20px;line-height:1.8;color:#d6efe7;font-size:13px">
-        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈500、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li>
+        <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈500、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li><li>10 分鐘還沒到就按「離開對局」提前結算，富翁積分會扣 30%。</li>
         <li>集滿同一區 4 塊地租金加倍；自己的地可升級三次，租金最高 11 倍。</li>
         <li>資金不足時會自動賣地，賣光仍不夠就破產出局。對局期間城市的回合倒數會暫停。</li>
       </ul>
@@ -2884,9 +2884,11 @@ const Board = {
   results(){
     const ranked = [...this.players].sort((a,b)=> (a.out-b.out) || this.netWorth(b)-this.netWorth(a));
     const me = this.players[0], rank = ranked.indexOf(me) + 1, nw = this.netWorth(me);
-    const pts = me.out ? 150 : Math.round([1000 + nw*.3, 500 + nw*.15, 200 + nw*.06][rank-1]);
+    const early = !me.out && this.time > 0 && this.alive().length > 1;
+    const base = me.out ? 150 : Math.round([1000 + nw*.3, 500 + nw*.15, 200 + nw*.06][rank-1]);
+    const pts = early ? Math.round(base*.7) : base;
     $('#beTitle').textContent = me.out ? '💥 你破產了，下次再接再厲！' : rank===1 ? '🏆 你是環島富翁！' : `第 ${rank} 名，再接再厲！`;
-    $('#beText').innerHTML = `${this.time<=0?'10 分鐘時間到。':'對局提前結束。'}你獲得 <b>🎲 ${fmt(pts)} 富翁積分</b>，選一種方式換成城市建設資源：`;
+    $('#beText').innerHTML = `${this.time<=0?'10 分鐘時間到。':early?`<span style="color:#ff8fa3">⚠️ 回合未結束就離開，積分扣 30%（🎲 ${fmt(base)} → ${fmt(pts)}）。</span>`:'對局提前結束。'}你獲得 <b>🎲 ${fmt(pts)} 富翁積分</b>，選一種方式換成城市建設資源：`;
     $('#beRank').innerHTML = ranked.map((p,k)=>`<div class="rank ${p===me?'me':''}"><div class="no" style="color:${PCOL[p.idx]}">${k+1}</div><div><b>${CIT[p.type].icon} ${p.name}</b><br><small style="color:var(--muted)">現金 ◈${fmt(Math.max(0,p.money))}・地產 ${this.tiles.filter(t=>t.owner===p).length} 塊${p.out?'・已破產':''}</small></div><div class="mono" style="font-weight:900">◈${fmt(Math.max(0,this.netWorth(p)))}</div></div>`).join('');
     closeModal('tileModal'); this.pts = pts; this.conv = this.conv || 'mix'; this.reward = this.convert(); this.renderConv(); Sfx.build(); openModal('boardEnd');
     if (rank===1 && !me.out) for (let k=0;k<5;k++) setTimeout(()=>burst(new V3(rand(-25,25), rand(20,36), rand(-25,25)), pick([0xffd27a,0x62dcff,0xff8fa3]), 60, 14, 1.5), k*250);
@@ -2955,7 +2957,7 @@ $('#btnBoardBack').addEventListener('click', ()=>{ Sfx.click(); Board.exit(); })
 $('#btnBoardAgain').addEventListener('click', ()=>{ Sfx.click(); Board.claim(); Board.renderChars(); closeModal('boardEnd'); Board.start(Board.choice); });
 $('#bSpeed').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Board.cycleSpd(); });
 Board.syncSpd();
-$('#bQuit').addEventListener('click', ()=>{ Sfx.click(); if (Board.quitArm > 0){ Board.quitArm = 0; Board.finishing = true; Board.results(); } else { Board.quitArm = 3; $('#bQuit').textContent = '再按一次確認離開'; } });
+$('#bQuit').addEventListener('click', ()=>{ Sfx.click(); if (Board.quitArm > 0){ Board.quitArm = 0; Board.finishing = true; Board.results(); } else { Board.quitArm = 3; $('#bQuit').textContent = '⚠️ 扣 30%，再按確認'; toast('⚠️ 時間還沒到就結算，富翁積分會扣 30%','bad'); } });
 
 /* 啟動 */
 renderCityGrid(); renderDiff(); bootPreview(); syncContinue();
