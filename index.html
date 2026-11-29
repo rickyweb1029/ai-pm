@@ -371,6 +371,11 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .bp .pers{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:6px;margin-right:2px}
 .bp .pers.safe{background:rgba(98,220,255,.18);color:#9fe8ff}.bp .pers.bal{background:rgba(255,207,110,.18);color:#ffe19a}.bp .pers.agg{background:rgba(255,77,94,.2);color:#ffadb5}
 @media (max-width:640px){.tc-asset{grid-template-columns:auto minmax(0,1fr)}.tc-asset>.btn,.tc-asset>.tb{grid-column:1 / -1;justify-self:end}}
+.dmg-box{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(255,77,94,.14),rgba(255,140,60,.08));border:1px solid rgba(255,110,80,.5)}
+.dmg-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dmg-head>div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.dmg-head small{font-size:12px;color:#f3c4c8}
+.dmg-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dmg-item{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:13px}.dmg-item small{display:block;font-size:10.5px;color:var(--muted)}
+.clabel.dmg{border-color:rgba(255,110,80,.8);background:rgba(60,10,8,.82);color:#ffd0c0;font-weight:700;animation:blink2 1.4s steps(2) infinite}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
 #boardHud>*{pointer-events:auto}
@@ -451,6 +456,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 }
 @media (min-width:861px) and (max-width:1180px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (min-width:641px) and (max-width:1440px){ #btnRules span,#btnAch span,#btnLog span{display:none} #btnRules,#btnAch,#btnLog{padding-left:11px;padding-right:11px} }
 </style>
 </head>
 <body>
@@ -566,7 +572,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <div class="mbox glass rules">
       <div class="eyebrow">CITY CHARTER</div>
       <h2>📜 遊戲規則說明書</h2>
-      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。想拿額外獎勵？按「🏆 成就」看 29 個挑戰，解鎖就送資金或建材，成就跨存檔保留。錯過了通知？按上方「🗒️ 紀錄」可以回顧建設、戰鬥與事件，紅點是新紀錄的數量。</p>
+      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。想拿額外獎勵？按「🏆 成就」看 30 個挑戰，解鎖就送資金或建材，成就跨存檔保留。錯過了通知？按上方「🗒️ 紀錄」可以回顧建設、戰鬥與事件，紅點是新紀錄的數量。</p>
       <h4>一、四大核心指標（0～100）</h4>
       <ul>
         <li>💹 繁榮度：提升資金產出倍率與艦隊戰力。🌱 生態值：提升建材產出倍率。</li>
@@ -610,7 +616,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <h4>七、🚨 隨機入侵事件</h4>
       <ul>
         <li>🛸 外星人入侵、⚡ 電磁巨構入侵、🌀 虛空霸主入侵由系統隨機觸發，無法手動召喚。</li>
-        <li>雷達會提前約 40～55 秒預警。這段時間可以整備防禦：🛡️ 城市護盾（成功率 +15%）、🚀 艦隊緊急整備（戰力 +60）、🏃 疏散市民（失敗損失減半）、📨 外交拖延（多爭取 30 秒）。</li>
+        <li>🔥 戰損：被掠奪或入侵失敗時，會有 1～3 棟建築受損（冒煙、地面裂開、燈光變暗）。受損建築停止產出，也會拉低艦隊與防禦戰力。到「🏗️ 建造」面板花建造費約 35% 修復，或按「全部修復」。能量城牆越高，受損的棟數越少；守城成功則完全不會受損。</li><li>雷達會提前約 40～55 秒預警。這段時間可以整備防禦：🛡️ 城市護盾（成功率 +15%）、🚀 艦隊緊急整備（戰力 +60）、🏃 疏散市民（失敗損失減半）、📨 外交拖延（多爭取 30 秒）。</li>
         <li>敵軍抵達後，從四種方案中決定怎麼應對：花資源穩守、艦隊迎擊、特殊策略，或堅守待援直接承受損失。也可以在預警期間按「立即迎戰」提早開打。</li>
         <li>每次提供 3 種應對策略：保證成功但收益較低、依戰力判定的高風險高報酬、依城市指標判定的特殊策略。</li>
       </ul>
@@ -1567,12 +1573,12 @@ function applyFx(fx, silent=false){
 }
 function canPay(cost){ return (!cost.money || S.money >= cost.money) && (!cost.mat || S.mat >= cost.mat); }
 function pay(cost){ S.money -= (cost.money||0); S.mat -= (cost.mat||0); }
-const doneCount = () => plots.filter(p=>p.b && p.b.done).length;
+const doneCount = () => plots.filter(p=>p.b && p.b.done && !p.b.dmg).length;
 function snapDone(key){ const s = S.cities[key] || initSnapshot(key); return s.plots.filter(p=>p && p.done).length; }
 
 function production(){
   const c = CITIES[S.city]; let money = c.tax.money + S.pop/150 + S.lvl*12, mat = c.tax.mat + S.lvl*4;
-  plots.forEach(p=>{ if (p.b && p.b.done){ money += BUILD[p.b.type].prod.money; mat += BUILD[p.b.type].prod.mat; } });
+  plots.forEach(p=>{ if (p.b && p.b.done && !p.b.dmg){ money += BUILD[p.b.type].prod.money; mat += BUILD[p.b.type].prod.mat; } });
   const cl = S.cit, L = k => 1 + .25*(cl[k].lv-1);
   mat += cl.arch.count*1.6*L('arch'); money += cl.arch.count*.5*L('arch');
   money += cl.elite.count*4.2*L('elite');
@@ -1622,7 +1628,7 @@ function completeBuild(p, reward=true){
   }
   refreshPanel();
 }
-function clearPlot(p){ if (!p.b) return; if (p.b.holo) disposeTree(p.b.holo.root); if (p.b.solid) disposeTree(p.b.solid); if (p.b.label) p.b.label.remove(); p.b = null; setPadState(p); }
+function clearPlot(p){ if (!p.b) return; clearDamageFx(p); if (p.b.holo) disposeTree(p.b.holo.root); if (p.b.solid) disposeTree(p.b.solid); if (p.b.label) p.b.label.remove(); p.b = null; setPadState(p); }
 function setPadState(p){
   const sel = selPlot === p.i;
   const col = sel ? 0xffd27a : (p.b ? (p.b.done ? 0x2c5560 : 0x7ff7ff) : env.ring.getHex());
@@ -1750,13 +1756,13 @@ function expandBase(){
 function loadCity(key, snap){
   plots.forEach(clearPlot);
   S.m = Object.assign({}, snap.m); S.city = key; setLevel(snap.lvl ?? 2, false);
-  snap.plots.forEach((d,i)=>{ if (!d) return; if (d.done) placeSolid(plots[i], d.type, false); else startConstruction(plots[i], d.type, d.dur, d.t); });
+  snap.plots.forEach((d,i)=>{ if (!d) return; if (d.done){ placeSolid(plots[i], d.type, false); if (d.dmg) damagePlot(plots[i], true); } else startConstruction(plots[i], d.type, d.dur, d.t); });
   applyCityTheme(key); computeEnvTarget(); plots.forEach(setPadState);
 }
 function switchCity(key){
   if (key === S.city) return;
   if (S.invasion){ toast('入侵事件處理中，無法切換執政城市！','bad'); return; }
-  S.cities[S.city] = { lvl:S.lvl, m:Object.assign({}, S.m), plots: plots.map(p=> p.b ? { type:p.b.type, done:p.b.done, t:p.b.t||0, dur:p.b.dur||0 } : null) };
+  S.cities[S.city] = { lvl:S.lvl, m:Object.assign({}, S.m), plots: plots.map(p=> p.b ? { type:p.b.type, done:p.b.done, t:p.b.t||0, dur:p.b.dur||0, dmg:p.b.dmg||0 } : null) };
   const snap = S.cities[key] || initSnapshot(key);
   S.timeKey = CITIES[key].time; selPlot = null;
   loadCity(key, snap); syncTimeChips();
@@ -1848,6 +1854,62 @@ function layFort(){
     g.add(mesh(new THREE.CylinderGeometry(.25,.35,5,8), baseM, 0,2.5,0)); const dish = mesh(new THREE.SphereGeometry(1.8,16,8,0,Math.PI*2,0,Math.PI/2.6), M(0xe8f4f8,{ metalness:.5, roughness:.3, side:THREE.DoubleSide }), 0,5.4,0,false); dish.rotation.x = Math.PI*.75; g.add(dish); g.userData.dish = dish; fortG.add(g); fortG.userData.radar = g; }
   registerGlow(fortG); syncRaidBar();
 }
+
+// ---------------- 戰損：受損建築冒煙、地面裂痕、燈光變暗，修好前停止產出 ----------------
+let smokeTexC = null, crackTexC = null;
+function smokeTex(){ return smokeTexC || (smokeTexC = canvasTex(64,64,(g,w)=>{ const r = g.createRadialGradient(w/2,w/2,2,w/2,w/2,w/2); r.addColorStop(0,'rgba(28,26,28,.95)'); r.addColorStop(.5,'rgba(38,36,38,.6)'); r.addColorStop(1,'rgba(40,40,44,0)'); g.fillStyle = r; g.fillRect(0,0,w,w); })); }
+function crackTex(){ return crackTexC || (crackTexC = canvasTex(256,256,(g,w)=>{ const c = w/2; const r = g.createRadialGradient(c,c,10,c,c,c); r.addColorStop(0,'rgba(20,10,8,.75)'); r.addColorStop(.55,'rgba(30,16,10,.35)'); r.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0,0,w,w);
+  g.strokeStyle = 'rgba(10,6,4,.95)'; g.lineCap = 'round';
+  for (let k=0;k<9;k++){ let a = k/9*Math.PI*2 + Math.random()*.4, x = c, y = c, L = 40 + Math.random()*70; g.lineWidth = 5; g.beginPath(); g.moveTo(x,y);
+    for (let s=0;s<6;s++){ a += (Math.random()-.5)*.9; x += Math.cos(a)*L/6; y += Math.sin(a)*L/6; g.lineTo(x,y); g.lineWidth = Math.max(1, 5 - s); } g.stroke(); }
+  g.strokeStyle = 'rgba(255,120,40,.55)'; g.lineWidth = 1.5; for (let k=0;k<5;k++){ g.beginPath(); let a = Math.random()*Math.PI*2, x = c, y = c; g.moveTo(x,y); for (let s=0;s<4;s++){ a += (Math.random()-.5); x += Math.cos(a)*12; y += Math.sin(a)*12; g.lineTo(x,y); } g.stroke(); } })); }
+const repairCost = p => { const B = BUILD[p.b.type]; return { money:Math.round(B.cost*.35), mat:Math.round(B.mat*.35) }; };
+const damaged = () => plots.filter(p=>p.b && p.b.done && p.b.dmg);
+function damagePlot(p, quiet){
+  if (!p.b || !p.b.done || p.b.dmg || !p.b.solid) return false;
+  p.b.dmg = 1; const sol = p.b.solid;
+  sol.traverse(o=>{ if (o.isMesh && o.material && !Array.isArray(o.material) && !o.userData.mat0){ o.userData.mat0 = o.material; const m = o.material.clone(); if (m.color) m.color.multiplyScalar(.42); if (m.emissive){ m.emissive.multiplyScalar(.25); m.emissiveIntensity = (m.emissiveIntensity||1)*.2; } o.material = m; } });
+  sol.rotation.z = rand(-.05,.05); sol.rotation.x = rand(-.04,.04); sol.position.y = .1;
+  const g = new THREE.Group(); g.position.set(p.pos.x, 0, p.pos.z); island.add(g);
+  const crack = new THREE.Mesh(new THREE.PlaneGeometry(8.5,8.5), new THREE.MeshBasicMaterial({ map:crackTex(), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  crack.rotation.x = -Math.PI/2; crack.rotation.z = rand(0,6.28); crack.position.y = .36; crack.renderOrder = 2; g.add(crack);
+  const puffs = []; for (let k=0;k<9;k++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:smokeTex(), transparent:true, depthWrite:false, opacity:.0 })); sp.position.set(rand(-1.2,1.2), 4, rand(-1.2,1.2)); g.add(sp); puffs.push({ sp, ph:k/9, dx:rand(-.6,.6), dz:rand(-.6,.6) }); }
+  const ember = glowSprite(0xff6a2a, 5, .9); ember.position.y = 2.2; g.add(ember);
+  const ember2 = glowSprite(0xff3b1f, 3, .8); ember2.position.set(rand(-1,1), 4.5, rand(-1,1)); g.add(ember2);
+  const label = document.createElement('div'); label.className = 'clabel dmg'; label.innerHTML = '🔥 受損・停產'; $('#labels').appendChild(label);
+  p.b.dmgFx = { g, puffs, ember, ember2, label }; p.b.label = p.b.label || label;
+  if (!quiet){ burst(new V3(p.pos.x, 5, p.pos.z), 0xff6a2a, 50, 9, 1.1); }
+  return true;
+}
+function clearDamageFx(p){ const f = p.b && p.b.dmgFx; if (!f) return; disposeTree(f.g); if (f.label){ f.label.remove(); if (p.b.label === f.label) p.b.label = null; } p.b.dmgFx = null; }
+function repairPlot(p, quiet){
+  if (!p.b || !p.b.dmg) return false; const c = repairCost(p);
+  if (!quiet){ if (!canPay(c)){ toast(`資源不足：修復需要 ◈${c.money}／🧱${c.mat}`,'bad'); Sfx.fail(); return false; } pay(c); }
+  p.b.solid.traverse(o=>{ if (o.userData.mat0){ o.material.dispose(); o.material = o.userData.mat0; delete o.userData.mat0; } });
+  p.b.solid.rotation.z = 0; p.b.solid.rotation.x = 0; p.b.solid.position.y = .3;
+  clearDamageFx(p); p.b.dmg = 0;
+  burst(new V3(p.pos.x, 6, p.pos.z), 0x62e6a4, 60, 10, 1.1);
+  if (!quiet){ Sfx.build(); toast(`🔧 ${BUILD[p.b.type].icon} <b>${BUILD[p.b.type].name}</b>（第 ${p.i+1} 號地塊）修復完成，恢復產出！`,'good'); Ach.count('repair'); updateHUD(true); refreshPanel(); }
+  return true;
+}
+function repairAll(){
+  const list = damaged(); if (!list.length) return;
+  const tot = list.reduce((a,p)=>{ const c = repairCost(p); a.money += c.money; a.mat += c.mat; return a; }, { money:0, mat:0 });
+  if (!canPay(tot)){ toast(`資源不足：全部修復需要 ◈${fmt(tot.money)}／🧱${fmt(tot.mat)}，可以先修比較便宜的`,'bad'); Sfx.fail(); return; }
+  pay(tot); list.forEach(p=>repairPlot(p, true)); Sfx.build(); Ach.count('repair', list.length);
+  toast(`🔧 ${list.length} 棟受損建築全部修復，城市恢復全速運轉！（◈${fmt(tot.money)}／🧱${fmt(tot.mat)}）`,'good'); updateHUD(true); refreshPanel();
+}
+function damageCity(n){
+  const pool = plots.filter(p=>p.b && p.b.done && !p.b.dmg && unlocked(p)).sort(()=>Math.random()-.5).slice(0, n);
+  pool.forEach(p=>damagePlot(p)); if (pool.length){ Sfx.thunder(0); updateHUD(true); refreshPanel(); }
+  return pool.map(p=>`${BUILD[p.b.type].icon}${BUILD[p.b.type].name}`);
+}
+function updateDamage(dt, t){
+  const vis = !Board.active;
+  plots.forEach(p=>{ const f = p.b && p.b.dmgFx; if (!f) return; f.g.visible = vis; if (!vis) return;
+    f.puffs.forEach(u=>{ const q = (t*.22 + u.ph) % 1; u.sp.position.set(u.dx*q*6, 3.5 + q*13, u.dz*q*6); const s = 3 + q*8; u.sp.scale.set(s,s,1); u.sp.material.opacity = Math.min(1, Math.sin(q*Math.PI)*1.1); });
+    const fl = .7 + Math.sin(t*13 + p.i)*.15 + Math.sin(t*7.3 + p.i*2)*.15; f.ember.material.opacity = fl; f.ember2.material.opacity = fl*.8; f.ember.scale.setScalar(4.5 + fl*1.5); });
+}
 function updateFort(dt){ if (fortG && fortG.userData.radar) fortG.userData.radar.rotation.y += dt*(.6 + S.fort.radar*.4); }
 function warnRaid(){
   const wave = S.raidDone + 1, A = pick(ALIENS), power = alienPower(wave), eta = raidWarn();
@@ -1872,8 +1934,10 @@ function arriveRaid(){
       // 保底：至少留下 ◈300 與 🧱150，避免一次被搶到無法翻身
       const lm = Math.min(Math.round(S.money*pct), Math.max(0, S.money - 300)), lt = Math.min(Math.round(S.mat*pct), Math.max(0, S.mat - 150));
       const txt = applyFx({ money:-lm, mat:-lt, har:-3, pro:-2 }); Sfx.fail(); flash = .5;
+      const hit = damageCity(S.round === 1 ? 1 : clamp(3 - Math.floor(S.fort.wall/2), 1, 3) + (S.diff === 'hard' ? 1 : 0));
       const notes = [S.round === 1 ? '第 1 回合新手保護，損失減半。' : '', S.fort.wall ? '能量城牆擋下了一部分損失。' : '蓋能量城牆可以減少損失。', '城市至少會保留 ◈300 與 🧱150。'].filter(Boolean).join('');
-      toast(`💥 城市遭到掠奪！${A.name}搶走了約 ${Math.round(pct*100)}% 的資金與建材。${notes}<br>${txt||'（保底機制保住了你的資源）'}`,'bad',6000); }
+      toast(`💥 城市遭到掠奪！${A.name}搶走了約 ${Math.round(pct*100)}% 的資金與建材。${notes}<br>${txt||'（保底機制保住了你的資源）'}`,'bad',6000);
+      if (hit.length) setTimeout(()=>toast(`🔥 ${hit.join('、')} 在戰鬥中受損，停止產出。到「🏗️ 建造」面板修復${S.fort.wall?'':'（蓋能量城牆可以減少受損棟數）'}。`,'bad',5600), 900); }
     refreshPanel();
   }, towerPos);
 }
@@ -1969,6 +2033,8 @@ function resolveInvasion(i){
     end(){ targets.forEach(tg=>{ const w = new V3(); tg.getWorldPosition(w); burst(w, 0xffd27a, 30, 10, 1.1); }); disposeTree(beams); disposeTree(b.root);
       S.invasion = null; S.nextInvAt = S.playT + rand(200, 340)*D().invGap; computeEnvTarget(); ctrl.tTarget.set(0,6,0); ctrl.tPh = DEFAULT_VIEW.ph;
       const fx = o.endure ? soften(o.fx) : win ? o.win : soften(o.lose); const txt = applyFx(fx);
+      const hit = o.endure ? damageCity(1) : win ? [] : damageCity(2);
+      if (hit.length) setTimeout(()=>toast(`🔥 ${hit.join('、')} 受損，停止產出。到「🏗️ 建造」面板修復。`,'bad',5600), 900);
       if (o.endure){ Sfx.fail(); toast(`🛡️ 城市撐過了${I.name}，敵軍自行撤離。${pr.evac?'市民已提前疏散，損失減半。':''}<br>${txt}`,'gold',5200); }
       else if (win){ Sfx.build(); Ach.count('invWin'); toast(`✅ ${I.name}已擊退！${o.winText||''}<br>${txt}`,'good',5200); }
       else { Sfx.fail(); toast(`⚠️ 應對失利：${o.loseText||''}<br>${txt}`,'bad',5200); }
@@ -2153,7 +2219,12 @@ function renderBuild(){
   const expand = nx <= 2 ? `<div class="raid-top" style="background:rgba(255,207,110,.07);border-color:rgba(255,207,110,.35)"><div style="flex:1;min-width:200px"><div class="sec-title">City Base Lv.${S.lvl} → Lv.${nx}</div><div style="font-weight:900;margin:2px 0">🏝️ 擴大城市基地：${E.name}</div><div style="font-size:12.5px;color:var(--muted)">島嶼半徑 ${BASE_R[S.lvl]} → ${BASE_R[nx]}・新增 ${TIERS[nx-1].n} 個地塊・艦隊戰力 +30・基礎稅收提升・人口 +${E.pop}</div></div><button class="btn warm" data-act="expand" ${canPay(E.cost)&&!S.invasion?'':'disabled'}>擴建 ◈${fmt(E.cost.money)}／🧱${fmt(E.cost.mat)}</button></div>`
     : `<div class="raid-top" style="background:rgba(98,230,164,.07)"><b>🏝️ 城市基地已擴建至最高等級 Lv.2，共 ${plots.length} 個地塊</b></div>`;
   const head = selPlot != null ? `已選擇第 <b>${selPlot+1}</b> 號地塊，請選擇要建造的建築。` : `空地 ${empty} 塊・施工中 ${building} 座。點擊浮島上的發光空地可指定位置，或直接建造自動配置。`;
-  return `<div class="ph"><div><h3>🏗️ 自由建造</h3><p>${head}</p></div><button class="btn ghost sm" data-act="close">收合 ✕</button></div>
+  const dm = damaged(), dTot = dm.reduce((a,p)=>{ const c = repairCost(p); a.money += c.money; a.mat += c.mat; return a; }, { money:0, mat:0 });
+  const lost = dm.reduce((a,p)=>{ a.money += BUILD[p.b.type].prod.money; a.mat += BUILD[p.b.type].prod.mat; return a; }, { money:0, mat:0 });
+  const dmgHtml = dm.length ? `<div class="dmg-box"><div class="dmg-head"><div><b>🔥 受損建築 ${dm.length} 棟</b><small>停產中，每 10 秒少了 ◈${lost.money}・🧱${lost.mat}，艦隊與防禦戰力也會下降</small></div>
+    <button class="btn warm sm" data-act="repairAll" ${canPay(dTot)?'':'disabled'}>🔧 全部修復 ◈${fmt(dTot.money)}／🧱${fmt(dTot.mat)}</button></div>
+    <div class="dmg-list">${dm.map(p=>{ const B = BUILD[p.b.type], c = repairCost(p); return `<div class="dmg-item"><span>${B.icon} ${B.name}<small>第 ${p.i+1} 號地塊</small></span><button class="btn ghost sm" data-act="repair" data-i="${p.i}" ${canPay(c)?'':'disabled'}>🔧 ◈${c.money}／🧱${c.mat}</button></div>`; }).join('')}</div></div>` : '';
+  return `<div class="ph"><div><h3>🏗️ 自由建造</h3><p>${head}</p></div><button class="btn ghost sm" data-act="close">收合 ✕</button></div>${dmgHtml}
   <div class="cards">${Object.entries(BUILD).map(([k,B])=>{ const ok = S.money>=B.cost && S.mat>=B.mat && empty>0;
     return `<div class="card"><div class="ct">${B.icon} ${B.name}</div><div class="cd">${B.desc}</div>
     <div class="cost"><span style="color:${S.money>=B.cost?'var(--text)':'var(--danger)'}">◈${B.cost}</span><span style="color:${S.mat>=B.mat?'var(--text)':'var(--danger)'}">🧱${B.mat}</span><span style="color:var(--muted)">⏱${B.dur}s</span></div>
@@ -2192,6 +2263,8 @@ $('#panelBody').addEventListener('click', e=>{
   const k = b.dataset.k, act = b.dataset.act;
   if (act==='close'){ Sfx.click(); closePanel(); }
   else if (act==='build') buildAt(b.dataset.type, selPlot);
+  else if (act==='repair') repairPlot(plots[+b.dataset.i]);
+  else if (act==='repairAll') repairAll();
   else if (act==='train') trainCitizen(k);
   else if (act==='invite') inviteCitizen(k);
   else if (act==='track'){ Sfx.click(); trackCitizen(k); }
@@ -2272,6 +2345,7 @@ function handlePick(x, y){
   const p = plots[idx];
   if (!p.b){ selPlot = p.i; plots.forEach(setPadState); Sfx.click(); if (curTab !== 'build') openTab('build'); else refreshPanel(); toast(`📍 已選擇第 ${p.i+1} 號地塊，請選擇建築`); }
   else if (!p.b.done){ toast(`🏗️ ${BUILD[p.b.type].icon} ${BUILD[p.b.type].name} 施工中，剩餘 ${Math.ceil(p.b.dur - p.b.t)} 秒`); }
+  else if (p.b.dmg){ const B = BUILD[p.b.type], c = repairCost(p); Sfx.click(); if (curTab !== 'build') openTab('build'); else refreshPanel(); toast(`🔥 ${B.icon} <b>${B.name}</b> 受損停產中，修復需要 ◈${c.money}／🧱${c.mat}，在建造面板按「🔧 修復」`); }
   else { const B = BUILD[p.b.type]; Sfx.click(); toast(`${B.icon} <b>${B.name}</b>（第 ${p.i+1} 號地塊）每 10 秒產出 ◈${B.prod.money}・🧱${B.prod.mat}`); }
 }
 
@@ -2303,7 +2377,7 @@ function saveGame(quiet){
   if (!S || !S.started) return false;
   try {
     const d = JSON.parse(JSON.stringify(S));
-    d.cities[S.city] = { lvl:S.lvl, m:Object.assign({}, S.m), plots: plots.map(p=> p.b ? { type:p.b.type, done:p.b.done, t:p.b.t||0, dur:p.b.dur||0 } : null) };
+    d.cities[S.city] = { lvl:S.lvl, m:Object.assign({}, S.m), plots: plots.map(p=> p.b ? { type:p.b.type, done:p.b.done, t:p.b.t||0, dur:p.b.dur||0, dmg:p.b.dmg||0 } : null) };
     if (S.incoming) d.raidPlan = [Math.round(roundElapsed() + raidWarn())].concat(S.raidPlan);   // 正在逼近的掠奪：讀檔後重新預警
     if (S.invasion || S.threat) d.nextInvAt = S.playT + 30;                                     // 入侵中：讀檔後 30 秒內重新來襲
     d.invasion = null; d.threat = null; d.incoming = null;
@@ -2401,6 +2475,7 @@ function updateLabels(){
     const vis = tmpV.z < 1; p.b.label.style.display = vis ? 'block' : 'none'; if (vis){ p.b.label.style.left = ((tmpV.x+1)/2*W) + 'px'; p.b.label.style.top = ((1-tmpV.y)/2*H) + 'px'; } } });
 }
 function updateWorld(dt, t){
+  if (S) updateDamage(dt, t);
   if (S && !S.started) S.rate = production();
   lerpEnv(dt);
   updateSea(t, env.amp);
@@ -3159,6 +3234,7 @@ const ACH = [
   { id:'raidWin', g:'war', icon:'🏰', name:'首戰告捷', desc:'擊退第一波外星掠奪', rw:{mat:100}, prog:st=>[st.n.raidWin||0, 1] },
   { id:'raid10', g:'war', icon:'🛡️', name:'不落要塞', desc:'累計擊退 10 波外星掠奪', rw:{money:500, mat:200}, prog:st=>[st.n.raidWin||0, 10] },
   { id:'flawless', g:'war', icon:'💎', name:'零損失守城', desc:'一整個回合擊退至少 2 波掠奪，資源完全沒被搶', rw:{money:600, mat:200} },
+  { id:'repair10', g:'war', icon:'🔧', name:'妙手回春', desc:'累計修復 10 棟受損建築', rw:{money:300, mat:150}, prog:st=>[st.n.repair||0, 10] },
   { id:'fortMax', g:'war', icon:'🗼', name:'鋼鐵防線', desc:'任一項防禦工事升到最高等級', rw:{mat:300} },
   { id:'invWin', g:'war', icon:'🛸', name:'星際守門人', desc:'成功擊退一次入侵', rw:{money:300}, prog:st=>[st.n.invWin||0, 1] },
   { id:'cityWin', g:'war', icon:'⚔️', name:'遠征勝利', desc:'主動掠奪其他城市成功', rw:{money:200}, prog:st=>[st.n.cityWin||0, 1] },
@@ -3285,6 +3361,10 @@ const Hint = {
     if (S.invasion) return { k:'inv', icon:'🛡️', t:'迎戰入侵', d:'在入侵視窗選擇應對方式' };
     if (S.threat) return { k:'threat', icon:INV[S.threat.kind].icon, t:`${INV[S.threat.kind].name}倒數 ${mmss(Math.max(0,S.threat.eta))}`, d:'先整備防禦，提高迎戰勝率', go:()=>openPrep() };
     if (S.incoming) return { k:'incoming', icon:'👾', t:'掠奪軍正在逼近', d:S.fort.turret < FORT.turret.max && canPay(FORT.turret.cost(S.fort.turret)) ? '還來得及加蓋電漿砲塔' : '守住這一波，城牆能減少損失', go:tab('raid') };
+    const dm = damaged(); if (dm.length){ const tot = dm.reduce((a,p)=>{ const c = repairCost(p); a.money += c.money; a.mat += c.mat; return a; }, { money:0, mat:0 }), cheap = dm.map(p=>repairCost(p)).sort((a,b)=>a.money-b.money)[0];
+      if (canPay(tot)) return { k:'repairAll', icon:'🔧', t:`修復 ${dm.length} 棟受損建築`, d:`全部修好要 ◈${fmt(tot.money)}／🧱${fmt(tot.mat)}，恢復產出`, go:tab('build') };
+      if (canPay(cheap)) return { k:'repair1', icon:'🔧', t:'先修一棟受損建築', d:`還有 ${dm.length} 棟停產中，從便宜的開始修`, go:tab('build') };
+      return { k:'repairWait', icon:'🔥', t:`${dm.length} 棟建築受損停產`, d:'先存資源，修好才會恢復產出', go:tab('build') }; }
     const soon = S.raidPlan.length && S.raidPlan[0] - roundElapsed() < 150;
     const tc = FORT.turret.cost(S.fort.turret), wc = FORT.wall.cost(S.fort.wall);
     if (S.fort.turret === 0 && (soon || S.playT > 90) && canPay(tc)) return { k:'turret0', icon:'🗼', t:'蓋一座電漿砲塔', d:soon ? '外星掠奪軍快來了，先把防禦補起來' : '每回合至少 2 波掠奪，砲塔提升守城勝率', go:tab('raid') };
@@ -3322,7 +3402,7 @@ $('#hintBody').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); if (Hint
 $('#hintMin').addEventListener('click', e=>{ e.stopPropagation(); Sfx.click(); Hint.toggle(); });
 setInterval(()=>Hint.sync(), 700);
 
-window.__lumina = { Hint, Log, Ach,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
+window.__lumina = { Hint, Log, Ach, production, damageCity, damaged, repairAll, repairPlot, refreshPanel,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
 </body>
