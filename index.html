@@ -312,6 +312,25 @@ button:disabled{cursor:not-allowed;opacity:.45}
 #copyright{position:fixed;right:10px;bottom:4px;z-index:5;font-size:10.5px;letter-spacing:.06em;color:rgba(236,255,247,.85);background:rgba(8,24,30,.35);padding:2px 8px;border-radius:8px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 @media (max-width:640px){#copyright{top:132px;bottom:auto;right:12px;font-size:9.5px}}
 /* ---------- 環島富翁 ---------- */
+#hint{position:absolute;z-index:16;right:max(12px,env(safe-area-inset-right,0px));top:72px;width:290px;display:flex;align-items:stretch;padding:0;border-color:rgba(255,207,110,.45);overflow:hidden}
+#hint[hidden]{display:none}
+#hintBody{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 4px 10px 12px;text-align:left;background:none;border:0;color:inherit;cursor:default}
+#hint.act #hintBody{cursor:pointer}#hint.act #hintBody:hover{background:rgba(255,207,110,.08)}
+#hintIcon{font-size:24px;line-height:1;flex:none;filter:drop-shadow(0 0 8px rgba(255,207,110,.5))}
+#hint .ht{display:flex;flex-direction:column;min-width:0;gap:1px}
+#hint .ht small{font-size:10.5px;letter-spacing:.12em;color:var(--sun);font-weight:800}
+#hint .ht b{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint .ht em{font-style:normal;font-size:12px;color:var(--muted);line-height:1.35}
+#hint .hgo{margin-left:auto;font-size:22px;color:var(--sun);opacity:0;padding:0 4px}#hint.act .hgo{opacity:.9}
+#hintMin{flex:none;width:28px;background:rgba(255,255,255,.04);border:0;border-left:1px solid rgba(255,255,255,.08);color:var(--muted);font-weight:900;font-size:16px;cursor:pointer}
+#hintMin:hover{color:var(--text)}
+#hint.min{width:auto}#hint.min .ht,#hint.min .hgo,#hint.min #hintMin{display:none}#hint.min #hintBody{padding:8px 10px;cursor:pointer}#hint.min #hintIcon{font-size:20px}
+#hint.pop{animation:hintPop .7s ease}
+@keyframes hintPop{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(255,207,110,.7)}60%{transform:scale(1.03);box-shadow:0 0 0 10px rgba(255,207,110,0)}100%{transform:none}}
+.tab.hint-flash{animation:tabFlash 1.6s ease}
+@keyframes tabFlash{0%,50%{box-shadow:0 0 0 2px var(--sun),0 0 22px rgba(255,207,110,.7)}100%{box-shadow:none}}
+#app.board-on #hint{display:none!important}
+@media (max-width:640px){#hint{top:156px;left:max(12px,env(safe-area-inset-left,0px));right:auto;width:auto;max-width:calc(100% - 24px)}#hintBody{padding:7px 4px 7px 10px;gap:8px}#hintIcon{font-size:20px}#hint .ht small{display:none}#hint .ht b{font-size:13px}#hint .ht em{font-size:11px}#hint.min{left:auto;right:max(12px,env(safe-area-inset-right,0px))}}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
 #boardHud>*{pointer-events:auto}
@@ -472,6 +491,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     </div>
   </section>
   <button id="storyPill" class="glass" hidden></button>
+  <div id="hint" class="glass" hidden><button id="hintBody" title="點一下前往"><span id="hintIcon">💡</span><span class="ht"><small>下一步建議</small><b id="hintT"></b><em id="hintD"></em></span><span class="hgo">›</span></button><button id="hintMin" title="收合／展開">–</button></div>
 
   <nav id="dock" aria-label="經營面板">
     <div id="panel" class="glass" hidden><div id="panelBody"></div></div>
@@ -504,6 +524,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <div class="mbox glass rules">
       <div class="eyebrow">CITY CHARTER</div>
       <h2>📜 遊戲規則說明書</h2>
+      <p style="margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,207,110,.08);border:1px solid rgba(255,207,110,.3);font-size:13px">💡 不知道下一步做什麼？看畫面右上角（手機在上方）的「下一步建議」，點一下就會打開對應的面板；按「–」可以收成小圖示。</p>
       <h4>一、四大核心指標（0～100）</h4>
       <ul>
         <li>💹 繁榮度：提升資金產出倍率與艦隊戰力。🌱 生態值：提升建材產出倍率。</li>
@@ -2966,7 +2987,61 @@ computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
 requestAnimationFrame(loop);
 window.__mk = makeCitizen;
-window.__lumina = { get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
+
+/* =========================================================
+   目標提示：角落常駐「下一步建議」
+   ========================================================= */
+const Hint = {
+  min: (()=>{ try { return localStorage.getItem('lumina_hint_min') === '1'; } catch(e){ return false; } })(),
+  cur: null, key: '',
+  lowMet(){ return Object.keys(MET).reduce((a,k)=>S.m[k] < S.m[a] ? k : a, 'pro'); },
+  secsFor(cost){ const r = S.rate || {money:0,mat:0}; let t = 0;
+    if (cost.money > S.money) t = Math.max(t, r.money > 0 ? (cost.money - S.money)/r.money*10 : 1e9);
+    if (cost.mat > S.mat) t = Math.max(t, r.mat > 0 ? (cost.mat - S.mat)/r.mat*10 : 1e9);
+    return t; },
+  pick(){
+    const tab = t => ()=>{ if (curTab !== t) openTab(t); Hint.flash(t); };
+    if (S.invasion) return { k:'inv', icon:'🛡️', t:'迎戰入侵', d:'在入侵視窗選擇應對方式' };
+    if (S.threat) return { k:'threat', icon:INV[S.threat.kind].icon, t:`${INV[S.threat.kind].name}倒數 ${mmss(Math.max(0,S.threat.eta))}`, d:'先整備防禦，提高迎戰勝率', go:()=>openPrep() };
+    if (S.incoming) return { k:'incoming', icon:'👾', t:'掠奪軍正在逼近', d:S.fort.turret < FORT.turret.max && canPay(FORT.turret.cost(S.fort.turret)) ? '還來得及加蓋電漿砲塔' : '守住這一波，城牆能減少損失', go:tab('raid') };
+    const soon = S.raidPlan.length && S.raidPlan[0] - roundElapsed() < 150;
+    const tc = FORT.turret.cost(S.fort.turret), wc = FORT.wall.cost(S.fort.wall);
+    if (S.fort.turret === 0 && (soon || S.playT > 90) && canPay(tc)) return { k:'turret0', icon:'🗼', t:'蓋一座電漿砲塔', d:soon ? '外星掠奪軍快來了，先把防禦補起來' : '每回合至少 2 波掠奪，砲塔提升守城勝率', go:tab('raid') };
+    const tr = CIT_ORDER.find(k=>{ const st = S.cit[k]; return st.lv < 5 && st.exp >= expNeed(st.lv) && canPay({ money:160*st.lv, mat:50*st.lv }); });
+    if (tr) return { k:'train-'+tr, icon:'⬆️', t:`培訓${CIT[tr].name}`, d:`升到 Lv.${S.cit[tr].lv+1}，全城產出倍率提高`, go:tab('cit') };
+    const empty = plots.filter(p=>!p.b && unlocked(p)).length, low = this.lowMet();
+    const byLow = Object.keys(BUILD).sort((a,b)=>(BUILD[b].bonus[low]||0)-(BUILD[a].bonus[low]||0));
+    if (empty){ const k = byLow.find(k=>canPay({ money:BUILD[k].cost, mat:BUILD[k].mat }));
+      if (k) return { k:'build-'+k, icon:BUILD[k].icon, t:`蓋一座${BUILD[k].name}`, d:`還有 ${empty} 塊空地・補強最低的${MET[low]}`, go:tab('build') }; }
+    if (!empty && S.lvl < 2 && canPay(EXPAND[S.lvl+1].cost)) return { k:'expand', icon:'🌊', t:'擴大城市基地', d:`空地用完了，擴建「${EXPAND[S.lvl+1].name}」`, go:tab('build') };
+    if (S.fort.wall === 0 && canPay(wc)) return { k:'wall0', icon:'🧱', t:'興建能量城牆', d:'被掠奪時少損失資源', go:tab('raid') };
+    if (S.raidCD <= 0 && S.playT > 120){ const best = Object.keys(CITIES).filter(k=>k!==S.city).map(k=>({ k, c:fleetChance(enemyPower(k)) })).sort((a,b)=>b.c-a.c)[0];
+      if (best && best.c >= .6) return { k:'raid', icon:'⚔️', t:`出兵掠奪${CITIES[best.k].name}`, d:`預估勝率 ${Math.round(best.c*100)}%，搶回資金與建材`, go:tab('raid') }; }
+    const iv = CIT_ORDER.filter(k=>S.cit[k].count < 6).sort((a,b)=>(CIT[a].metric===low?-1:0)-(CIT[b].metric===low?-1:0))[0];
+    if (iv && S.money >= 600 && canPay({money:150,mat:30})) return { k:'invite-'+iv, icon:CIT[iv].icon, t:`邀請${CIT[iv].name}登島`, d:'人口與產出都會增加', go:tab('cit') };
+    if (S.fort.turret < FORT.turret.max && S.money >= tc.money*1.5 && canPay(tc)) return { k:'turret', icon:'🗼', t:`電漿砲塔升到 Lv.${S.fort.turret+1}`, d:'掠奪軍會越來越強', go:tab('raid') };
+    if (empty){ const k = byLow[0], sec = this.secsFor({ money:BUILD[k].cost, mat:BUILD[k].mat });
+      if (sec < 600) return { k:'save-'+k, icon:'💰', t:`存資源蓋${BUILD[k].name}`, d:`照目前產量約 ${Math.ceil(sec)} 秒後就夠`, go:tab('build') }; }
+    return { k:'board', icon:'🎲', t:'玩一局環島富翁', d:'對局積分可以換成資金或建材', go:()=>$('#btnBoard').click() };
+  },
+  flash(t){ const b = document.querySelector(`.tab[data-tab="${t}"]`); if (!b) return; b.classList.remove('hint-flash'); void b.offsetWidth; b.classList.add('hint-flash'); },
+  sync(){
+    const el = $('#hint'); if (!el) return;
+    const off = !S || !S.started || S.ended || Tutorial.active || Board.active || (innerWidth <= 640 && (S.threat || S.incoming || (curTab && !$('#panel').hidden)));
+    el.hidden = !!off; if (off) return;
+    const h = this.pick(); this.cur = h; el.classList.toggle('min', this.min); el.classList.toggle('act', !!h.go);
+    const key = h.k + '|' + h.t + '|' + h.d + '|' + this.min; if (key === this.key) return;
+    const changed = this.key && this.key.split('|')[0] !== h.k; this.key = key;
+    $('#hintIcon').textContent = h.icon; $('#hintT').textContent = h.t; $('#hintD').textContent = h.d;
+    if (changed){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  },
+  toggle(){ this.min = !this.min; try { localStorage.setItem('lumina_hint_min', this.min ? '1' : '0'); } catch(e){} this.key = ''; this.sync(); }
+};
+$('#hintBody').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); if (Hint.min){ Hint.toggle(); return; } if (Hint.cur && Hint.cur.go) Hint.cur.go(); setTimeout(()=>{ Hint.key=''; Hint.sync(); }, 50); });
+$('#hintMin').addEventListener('click', e=>{ e.stopPropagation(); Sfx.click(); Hint.toggle(); });
+setInterval(()=>Hint.sync(), 700);
+
+window.__lumina = { Hint,  get S(){ return S; }, get fortG(){ return fortG; }, Tutorial, Board, renderer, sun, ctrl, startInvasion, startThreat, launchThreat, buyPrep, warnRaid, arriveRaid, upgradeFort, buildAt, switchCity, raidCity, Story, openSettlement, setStorm, setTime, trainCitizen };
 })();
 </script>
 </body>
