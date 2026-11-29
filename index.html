@@ -294,6 +294,12 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .conv-opt small{font-size:11.5px;color:var(--muted)}
 .conv-opt em{font-style:normal;font-family:var(--f-display);font-weight:900;font-size:13px;color:var(--sun);margin-top:4px}
 @media (max-width:640px){.conv-grid{grid-template-columns:1fr}.conv-opt{flex-direction:row;align-items:center;gap:8px}.conv-opt small{display:none}.conv-opt em{margin:0 0 0 auto}}
+/* ---------- 難度 ---------- */
+.diff-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px}
+.diff-row{display:flex;gap:6px}
+.diff-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;font-size:13px}
+.diff-chip.on{border-color:var(--sun);background:rgba(255,207,110,.18);box-shadow:0 0 0 1px var(--sun) inset}
+.diff-box small{color:var(--muted);font-size:12px;flex:1 1 200px}
 /* ---------- 存檔 ---------- */
 .btn.continue{width:100%;margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-color:rgba(98,230,164,.7);background:linear-gradient(135deg,rgba(98,230,164,.28),rgba(98,220,255,.18));font-size:16px;font-weight:900}
 .btn.continue[hidden]{display:none}
@@ -480,6 +486,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <div class="start-hero">微光之都：未來的回聲</div>
       <p>2087 年，海平面上升後的人類在海上建起浮島城市。你是新任執政官，與中樞 AI「伊甸」一同決定城市的未來：要追逐永不熄滅的霓虹，還是守護一首翠綠的詩？選擇你要執政的第一座城市。</p>
       <div class="city-grid" id="cityGrid"></div>
+      <div class="diff-box"><span class="sec-title">難度</span><div id="diffRow" class="diff-row"></div><small id="diffDesc"></small></div>
       <div class="row-btns">
         <button class="btn ghost" id="btnStartRules">📜 先看規則</button>
         <button class="btn warm" id="btnStart">✨ 開始執政</button>
@@ -529,7 +536,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <ul>
         <li>👾 外星城市會派軍隊來掠奪你的城市：每回合（20 分鐘）至少 2 波，有時 3 波，波數越後面敵軍越強，回合越多也越強。</li>
         <li>平常除了經營內政，也要在「⚔️ 掠奪戰」面板興建防禦工事：🧱 能量城牆（減少被搶損失）、🗼 電漿砲塔（提升防禦戰力）、📡 預警雷達（更早預警、預告下一波時間）。</li>
-        <li>守城勝利可回收外星殘骸；失敗會被搶走一部分資金與建材。本回合還沒迎戰滿 2 波時無法提前結算，按「結算」會讓下一波提前來襲。</li>
+        <li>守城勝利可回收外星殘骸；失敗會被搶走一部分資金與建材（標準難度約 20%，城牆每級再減 12%）。第 1 回合有新手保護，損失減半，而且城市至少會保留 ◈300 與 🧱150。本回合還沒迎戰滿 2 波時無法提前結算，按「結算」會讓下一波提前來襲。</li>
         <li>四座城市可隨時切換執政，各自保存指標與建築；資金、建材、人口與市民為執政官共用。</li>
         <li>艦隊戰力＝城市防禦＋完工建築×15＋（繁榮＋共振）×0.6＋市民等級與人數＋強化等級。花費 ◈250 可強化 +25。</li>
         <li>掠奪戰依戰力比例顯示預估勝率，勝利掠奪大量資金與建材，落敗需支付維修費；每次出擊後冷卻 40 秒。</li>
@@ -557,7 +564,12 @@ button:disabled{cursor:not-allowed;opacity:.45}
       <ul>
         <li>拖曳旋轉視角、滾輪或雙指縮放、「🎥 重設視角」回到預設；左側可切換四種日夜光影與暴風雨。</li>
       </ul>
-      <h4>十一、💾 存檔</h4>
+      <h4>十一、🎚️ 難度</h4>
+      <ul>
+        <li>開始畫面可選 🌱 輕鬆、⚖️ 標準、🔥 挑戰。難度會影響起始資源、外星掠奪軍強度與被搶比例、入侵頻率與應對成功率，以及第 3 波掠奪出現的機率。</li>
+        <li>不論哪種難度，每回合都至少有 2 波掠奪。</li>
+      </ul>
+      <h4>十二、💾 存檔</h4>
       <ul>
         <li>遊戲每 15 秒、關閉或切換網頁時都會自動存在這台裝置的瀏覽器裡，下次開啟按「▶ 繼續遊戲」即可接著玩。</li>
         <li>環島富翁對局進行中的棋盤不會存檔，存的是城市本身的進度。換裝置或清除瀏覽器資料後，存檔就不會跟著過去。</li>
@@ -1453,7 +1465,7 @@ function newState(cityKey){
     money:c.money, mat:c.mat, pop:c.pop, m:Object.assign({}, c.m), cities:{},
     cit:{ arch:{lv:1,exp:0,count:3}, elite:{lv:1,exp:0,count:3}, elder:{lv:1,exp:0,count:3}, drone:{lv:1,exp:0,count:3}, maker:{lv:1,exp:0,count:3} },
     fleet:0, lvl:2, stats:{money:0,mat:0,built:0,up:0}, story:{ idx:0, active:false, nextAt:6 }, freeMode:false, ended:false,
-    invasion:null, threat:null, fort:{ wall:0, turret:0, radar:0 }, raidPlan:planRaids(), raidDone:0, incoming:null, nextInvAt:150 + Math.random()*120, raidCD:0, storm:false, timeKey:c.time, rate:{money:0,mat:0}, lastBeep:-1 };
+    invasion:null, threat:null, fort:{ wall:0, turret:0, radar:0 }, raidPlan:planRaids(), raidDone:0, diff:"normal", incoming:null, nextInvAt:150 + Math.random()*120, raidCD:0, storm:false, timeKey:c.time, rate:{money:0,mat:0}, lastBeep:-1 };
 }
 function initSnapshot(key){ const c = CITIES[key]; const p = new Array(plots.length).fill(null); [2,6,10].forEach((i,k)=>{ p[i] = { type:c.start[k], done:true, t:0, dur:0 }; }); return { m:Object.assign({}, c.m), plots:p, lvl:2 }; }
 
@@ -1714,11 +1726,18 @@ const FORT = {
   turret:{ icon:'🗼', name:'電漿砲塔', max:5, eff:lv=>`防禦戰力 +${lv*35}`, cost:lv=>({ money:260+lv*200, mat:80+lv*70 }) },
   radar:{ icon:'📡', name:'預警雷達', max:3, eff:lv=>`提前 ${30+lv*15} 秒預警${lv?'・預告下一波時間':''}`, cost:lv=>({ money:180+lv*180, mat:60+lv*60 }) }
 };
-function planRaids(){ const p = [rand(240,480), rand(660,960)]; if (Math.random() < .35) p.push(rand(1000,1110)); return p.map(Math.round); }
+const DIFF = {
+  easy:  { name:'輕鬆', icon:'🌱', desc:'起始資源 +40%、敵軍較弱、被搶損失較少、入侵間隔較長，適合第一次玩', enemy:.75, loss:.12, res:1.4, invGap:1.4, inv:.1, third:.2 },
+  normal:{ name:'標準', icon:'⚖️', desc:'原本設計的平衡難度', enemy:1, loss:.2, res:1, invGap:1, inv:0, third:.35 },
+  hard:  { name:'挑戰', icon:'🔥', desc:'起始資源 −15%、敵軍更強、被搶更多、入侵更頻繁、常有第 3 波掠奪', enemy:1.3, loss:.28, res:.85, invGap:.75, inv:-.08, third:.7 }
+};
+const D = () => DIFF[(S && S.diff) || 'normal'] || DIFF.normal;
+function planRaids(third){ const p = [rand(240,480), rand(660,960)]; if (Math.random() < (third ?? .35)) p.push(rand(1000,1110)); return p.map(Math.round); }
+function raidLossPct(){ return D().loss * (S.round === 1 ? .5 : 1) * (1 - S.fort.wall*.12); }
 const roundElapsed = () => ROUND_SEC - S.time;
 const raidWarn = () => 30 + S.fort.radar*15;
 function defensePower(){ return Math.round(S.lvl*20 + S.fort.turret*35 + S.fort.wall*15 + fleetPower()*.5); }
-function alienPower(wave){ return Math.round(90 + S.round*45 + wave*25 + rand(0,40)); }
+function alienPower(wave){ return Math.round((90 + S.round*45 + wave*25 + rand(0,40)) * D().enemy); }
 function defenseChance(e){ const d = defensePower(); return clamp(d/(d+e), .05, .95); }
 function upgradeFort(k){
   const F = FORT[k], lv = S.fort[k]; if (lv >= F.max) return; const c = F.cost(lv);
@@ -1763,9 +1782,12 @@ function arriveRaid(){
   raidFx = laserBattle(A.col, 3.6, ()=>{
     raidFx = null;
     if (win){ const txt = applyFx({ money:Math.round(150 + r.power*1.2), mat:Math.round(80 + r.power*.6), res:2 }); Sfx.coin(); toast(`🏰 守城成功！擊退${A.name}，回收外星殘骸。${txt}`,'good',5200); }
-    else { const pct = .22*(1 - S.fort.wall*.12); const lm = Math.round(S.money*pct), lt = Math.round(S.mat*pct);
-      const txt = applyFx({ money:-lm, mat:-lt, har:-4, pro:-2 }); Sfx.fail(); flash = .5;
-      toast(`💥 城市遭到掠奪！${A.name}搶走了 ${Math.round(pct*100)}% 的資金與建材。${S.fort.wall?'能量城牆擋下了一部分損失。':'蓋能量城牆可以減少損失。'}<br>${txt}`,'bad',5600); }
+    else { const pct = raidLossPct();
+      // 保底：至少留下 ◈300 與 🧱150，避免一次被搶到無法翻身
+      const lm = Math.min(Math.round(S.money*pct), Math.max(0, S.money - 300)), lt = Math.min(Math.round(S.mat*pct), Math.max(0, S.mat - 150));
+      const txt = applyFx({ money:-lm, mat:-lt, har:-3, pro:-2 }); Sfx.fail(); flash = .5;
+      const notes = [S.round === 1 ? '第 1 回合新手保護，損失減半。' : '', S.fort.wall ? '能量城牆擋下了一部分損失。' : '蓋能量城牆可以減少損失。', '城市至少會保留 ◈300 與 🧱150。'].filter(Boolean).join('');
+      toast(`💥 城市遭到掠奪！${A.name}搶走了約 ${Math.round(pct*100)}% 的資金與建材。${notes}<br>${txt||'（保底機制保住了你的資源）'}`,'bad',6000); }
     refreshPanel();
   }, towerPos);
 }
@@ -1789,7 +1811,7 @@ const PREP = {
 };
 const ENDURE = { label:'堅守待援，承受損失', desc:'不花資源、不擲判定，城市直接承受一波攻擊', endure:true, chance:()=>1, fx:{money:-220, mat:-90, har:-4} };
 function invOpts(kind){ return [...INV[kind].opts, ENDURE]; }
-function invChance(o, prep){ S._invPrep = prep; const c = o.chance(); S._invPrep = null; return (c >= 1 || o.endure) ? c : Math.min(.97, c + (prep && prep.shield ? .15 : 0)); }
+function invChance(o, prep){ S._invPrep = prep; const c = o.chance(); S._invPrep = null; return (c >= 1 || o.endure) ? c : clamp(c + (prep && prep.shield ? .15 : 0) + D().inv, .05, .97); }
 function startThreat(kind){
   if (!S || !S.started || S.invasion || S.threat) return;
   if (!kind) kind = pick(Object.keys(INV));
@@ -1859,7 +1881,7 @@ function resolveInvasion(i){
       targets.forEach((tg,k)=>{ if (k%2===0 || Math.random()<.5){ const w = new V3(); tg.getWorldPosition(w); beams.add(beamMesh(new V3(0,35.5,0), w, 0x62dcff, .28)); if (Math.random()<.3) burst(w, 0x9ff7ff, 14, 5, .5); } }); }
       if (p > .6){ const s = Math.max(.001, 1 - (p-.6)/.4); b.root.scale.setScalar(s); } },
     end(){ targets.forEach(tg=>{ const w = new V3(); tg.getWorldPosition(w); burst(w, 0xffd27a, 30, 10, 1.1); }); disposeTree(beams); disposeTree(b.root);
-      S.invasion = null; S.nextInvAt = S.playT + rand(200, 340); computeEnvTarget(); ctrl.tTarget.set(0,6,0); ctrl.tPh = DEFAULT_VIEW.ph;
+      S.invasion = null; S.nextInvAt = S.playT + rand(200, 340)*D().invGap; computeEnvTarget(); ctrl.tTarget.set(0,6,0); ctrl.tPh = DEFAULT_VIEW.ph;
       const fx = o.endure ? soften(o.fx) : win ? o.win : soften(o.lose); const txt = applyFx(fx);
       if (o.endure){ Sfx.fail(); toast(`🛡️ 城市撐過了${I.name}，敵軍自行撤離。${pr.evac?'市民已提前疏散，損失減半。':''}<br>${txt}`,'gold',5200); }
       else if (win){ Sfx.build(); toast(`✅ ${I.name}已擊退！${o.winText||''}<br>${txt}`,'good',5200); }
@@ -2066,7 +2088,7 @@ function renderRaid(){
     <div class="fort-grid">${Object.entries(FORT).map(([k,F])=>{ const lv = S.fort[k], max = lv >= F.max, c = max ? null : F.cost(lv);
       return `<div class="fort-card"><div class="ft">${F.icon} ${F.name} <span class="lv">Lv.${lv}/${F.max}</span></div><div class="fd">${lv ? F.eff(lv) : '尚未興建'}${max ? '' : `<br><span style="color:var(--leaf)">下一級：${F.eff(lv+1)}</span>`}</div>
       <button class="btn ${lv?'ghost':'warm'} sm" data-act="fort" data-k="${k}" ${max || !canPay(c) ? 'disabled' : ''}>${max ? '已達最高等級' : `${lv?'⬆️ 升級':'🏗️ 興建'} ◈${fmt(c.money)}／🧱${fmt(c.mat)}`}</button></div>`; }).join('')}</div>
-    <div style="font-size:12px;color:var(--muted);margin-top:8px">守城勝率＝防禦戰力 ÷（防禦戰力＋敵軍戰力）。防禦戰力＝基地等級×20＋砲塔＋城牆＋艦隊戰力×0.5。守城失敗會被搶走資金與建材。</div></div>`;
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">守城勝率＝防禦戰力 ÷（防禦戰力＋敵軍戰力）。防禦戰力＝基地等級×20＋砲塔＋城牆＋艦隊戰力×0.5。<br>目前難度 ${D().icon} ${D().name}：守城失敗會被搶走約 <b style="color:var(--danger)">${Math.round(raidLossPct()*100)}%</b> 資金與建材${S.round===1?'（第 1 回合新手保護減半）':''}，但至少保留 ◈300 與 🧱150。</div></div>`;
   return `<div class="ph"><div><h3>⚔️ 城市防禦與掠奪戰</h3><p>戰力＝城市防禦＋完工建築×15＋（繁榮＋共振）×0.6＋市民等級與人數＋強化。${S.raidCD>0?`艦隊整備中 ${Math.ceil(S.raidCD)} 秒。`:''}</p></div><button class="btn ghost sm" data-act="close">收合 ✕</button></div>
   ${fortHtml}
   <div class="sec-title" style="margin:4px 0 8px">Counter Raid・主動出擊其他城市</div>
@@ -2137,7 +2159,7 @@ function openSettlement(manual){
 $('#btnNextRound').addEventListener('click', ()=>{
   Sfx.coin(); closeModal('settleModal');
   S.stats = { money:0, mat:0, built:0, up:0 }; gain(pendingBonus.money, pendingBonus.mat); S.stats = { money:0, mat:0, built:0, up:0 };
-  S.round++; S.time = ROUND_SEC; S.lastBeep = -1; S.raidPlan = planRaids(); S.raidDone = 0; S.incoming = null; syncRaidBar();
+  S.round++; S.time = ROUND_SEC; S.lastBeep = -1; S.raidPlan = planRaids(D().third); S.raidDone = 0; S.incoming = null; syncRaidBar();
   toast(`⏱️ 第 ${S.round} 回合開始！獲得回合獎金 ◈${pendingBonus.money}・🧱${pendingBonus.mat}`,'gold'); updateHUD(true); refreshPanel();
 });
 
@@ -2167,7 +2189,13 @@ function handlePick(x, y){
 /* =========================================================
    開場與重新開始
    ========================================================= */
-let chosenCity = 'lumina';
+let chosenCity = 'lumina', chosenDiff = 'normal';
+try { chosenDiff = localStorage.getItem('lumina_diff') || 'normal'; if (!DIFF[chosenDiff]) chosenDiff = 'normal'; } catch(e){}
+function renderDiff(){
+  $('#diffRow').innerHTML = Object.entries(DIFF).map(([k,d])=>`<button class="diff-chip ${k===chosenDiff?'on':''}" data-diff="${k}">${d.icon} ${d.name}</button>`).join('');
+  $('#diffDesc').textContent = DIFF[chosenDiff].desc;
+}
+$('#diffRow').addEventListener('click', e=>{ const b = e.target.closest('[data-diff]'); if (!b) return; Sfx.init(); Sfx.click(); chosenDiff = b.dataset.diff; try { localStorage.setItem('lumina_diff', chosenDiff); } catch(e){} renderDiff(); });
 function renderCityGrid(){
   $('#cityGrid').innerHTML = CITY_ORDER.map(k=>{ const c = CITIES[k];
     return `<button class="city-card ${k===chosenCity?'on':''}" data-city="${k}"><b>${c.icon} ${c.name}</b><small>${c.tag}</small><div class="swatch" style="background:${c.swatch}"></div>
@@ -2201,14 +2229,15 @@ function syncContinue(){
   const sv = readSave(), b = $('#btnContinue');
   if (!sv){ b.hidden = true; $('#btnStart').textContent = '✨ 開始執政'; return; }
   const c = CITIES[sv.S.city], d = new Date(sv.t);
-  b.hidden = false; b.innerHTML = `▶ 繼續遊戲<small>${c.icon} ${c.name}・第 ${sv.S.round} 回合・${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</small>`;
+  const dd = DIFF[sv.S.diff] || DIFF.normal;
+  b.hidden = false; b.innerHTML = `▶ 繼續遊戲<small>${c.icon} ${c.name}・${dd.icon} ${dd.name}・第 ${sv.S.round} 回合・${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 存檔</small>`;
   $('#btnStart').textContent = '✨ 開新遊戲（覆蓋存檔）';
 }
 function loadGame(){
   const sv = readSave(); if (!sv) return false;
   Sfx.init(); Sfx.choice();
   chosenCity = sv.S.city; S = Object.assign(newState(sv.S.city), sv.S, { started:true, invasion:null, threat:null, incoming:null });
-  S.fort = Object.assign({ wall:0, turret:0, radar:0 }, S.fort || {});
+  S.fort = Object.assign({ wall:0, turret:0, radar:0 }, S.fort || {}); if (!DIFF[S.diff]) S.diff = 'normal';
   loadCity(S.city, S.cities[S.city] || initSnapshot(S.city));
   ctrl.r = ctrl.tR = DEFAULT_VIEW.r; clearCitizens(); syncCitizenModels(); syncTimeChips(); setStorm(!!S.storm); syncThreatBar(); syncRaidBar();
   if (S.ended && !S.freeMode) S.freeMode = true;
@@ -2228,8 +2257,10 @@ $('#btnStart').addEventListener('click', ()=>{
   Sfx.init(); Sfx.choice();
   if (!S || S.city !== chosenCity || S.started) bootPreview();
   S.started = true; S.story.nextAt = 4; closeModal('startModal');
+  S.diff = chosenDiff; const dd = D(); S.money = Math.round(S.money*dd.res); S.mat = Math.round(S.mat*dd.res);
+  S.raidPlan = planRaids(dd.third); S.nextInvAt = (150 + Math.random()*120) * dd.invGap; updateHUD(true);
   ctrl.auto = false; syncAutoBtn(); resetView();
-  toast(`${CITIES[S.city].icon} 歡迎上任，${CITIES[S.city].name}執政官！第 1 回合倒數開始。`,'gold',4200);
+  toast(`${CITIES[S.city].icon} 歡迎上任，${CITIES[S.city].name}執政官！難度：${D().icon} ${D().name}。第 1 回合倒數開始。`,'gold',4200);
   syncPill();
   let seen = false; try { seen = localStorage.getItem('lumina_tut_v2') === '1'; } catch(e){}
   if (!seen) setTimeout(()=>Tutorial.start(), 900);
@@ -2912,7 +2943,7 @@ $('#btnBoardAgain').addEventListener('click', ()=>{ Sfx.click(); Board.claim(); 
 $('#bQuit').addEventListener('click', ()=>{ Sfx.click(); if (Board.quitArm > 0){ Board.quitArm = 0; Board.finishing = true; Board.results(); } else { Board.quitArm = 3; $('#bQuit').textContent = '再按一次確認離開'; } });
 
 /* 啟動 */
-renderCityGrid(); bootPreview(); syncContinue();
+renderCityGrid(); renderDiff(); bootPreview(); syncContinue();
 if (window.innerWidth > 640) $('#metrics').classList.remove('collapsed');
 computeEnvTarget();
 Object.keys(envTarget).forEach(k=>{ if (env[k] && env[k].copy) env[k].copy(envTarget[k]); else env[k] = envTarget[k]; });
