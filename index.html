@@ -435,6 +435,29 @@ em.you{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-r
 #tcClock{position:absolute;right:12px;top:10px;font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.35);color:#fff}
 .tc-head{position:relative}
 @media (max-width:640px){.mp-choice{grid-template-columns:1fr}.mp-slots{grid-template-columns:1fr}.mp-slot{flex-direction:row;text-align:left;padding:8px 10px}.mp-slot .av{width:36px;height:36px;font-size:20px}.mp-code b{font-size:24px}}
+
+/* 瘋狂模式 */
+.crazy-tog{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px dashed rgba(255,79,224,.45);background:rgba(255,79,224,.06);cursor:pointer;user-select:none}
+.crazy-tog input{position:absolute;opacity:0;pointer-events:none}
+.crazy-tog .sw{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.15);position:relative;flex:none;transition:background .2s}
+.crazy-tog .sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.crazy-tog b{font-size:14.5px}.crazy-tog small{flex-basis:100%;color:var(--muted);font-size:12px;line-height:1.5}
+.crazy-tog.on{border-style:solid;border-color:#ff4fe0;background:linear-gradient(135deg,rgba(255,79,224,.18),rgba(98,220,255,.10));box-shadow:0 0 18px rgba(255,79,224,.25)}
+.crazy-tog.on .sw{background:linear-gradient(90deg,#ff4fe0,#62dcff)}.crazy-tog.on .sw::after{transform:translateX(16px)}
+.crazy-tog.ro{cursor:default}
+#mpCrazy .crazy-tog{margin-top:10px}
+#bCrazy{font-size:12px;font-weight:900;padding:3px 9px;border-radius:9px;background:linear-gradient(90deg,rgba(255,79,224,.3),rgba(98,220,255,.2));border:1px solid rgba(255,79,224,.6);white-space:nowrap}
+#bCrazy.boom{background:linear-gradient(90deg,rgba(255,107,74,.45),rgba(255,207,110,.3));border-color:#ff8a5a;animation:czPulse .8s infinite alternate}
+@keyframes czPulse{to{box-shadow:0 0 14px rgba(255,138,90,.8)}}
+#bDice span[hidden]{display:none}#bDice.back{transform:translate(-50%,-50%) scaleX(-1)}
+#crazyBanner{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:45;pointer-events:none;text-align:center;padding:14px 26px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(60,10,70,.92),rgba(8,40,60,.92));border:2px solid #ff4fe0;box-shadow:0 0 40px rgba(255,79,224,.55),0 10px 40px rgba(0,0,0,.5);max-width:min(92vw,560px)}
+#crazyBanner[hidden]{display:none}
+#crazyBanner i{display:block;font-style:normal;font-size:46px;line-height:1.1}
+#crazyBanner b{display:block;font-size:24px;font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,#ff9cf0,#ffe19a,#7ff7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#crazyBanner span{display:block;margin-top:4px;font-size:14px;color:#f3e6ff;line-height:1.5}
+#crazyBanner.go{animation:czIn 3.6s ease forwards}
+@keyframes czIn{0%{opacity:0;transform:translateX(-50%) scale(.6) rotate(-6deg)}10%{opacity:1;transform:translateX(-50%) scale(1.08) rotate(2deg)}16%{transform:translateX(-50%) scale(1) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+@media (max-width:640px){#bTop.bh-top{flex-wrap:wrap;justify-content:center;row-gap:4px;left:12px;right:12px;transform:none}#bCrazy{order:9;flex-basis:100%;text-align:center}#crazyBanner{top:20%;padding:10px 16px 12px}#crazyBanner i{font-size:36px}#crazyBanner b{font-size:19px}#crazyBanner span{font-size:12.5px}#bCrazy{font-size:11px;padding:2px 6px}}
 #app.gate-on #top,#app.gate-on #metrics,#app.gate-on #dock,#app.gate-on #hint,#app.gate-on #storyPill,#app.gate-on #labels{visibility:hidden}
 #app.board-on #top,#app.board-on #metrics,#app.board-on #dock,#app.board-on #story,#app.board-on #storyPill,#app.board-on #labels{display:none!important}
 #boardHud{position:absolute;inset:0;z-index:30;pointer-events:none}
@@ -650,6 +673,7 @@ em.you{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-r
         <div class="eyebrow">STEP 3 · CHOOSE A MODE</div>
         <h2 class="gate-h" id="gateModeTitle">選擇遊戲模式</h2>
         <div class="gate-modes" id="gateModes"></div>
+        <label class="crazy-tog"><input type="checkbox"><span class="sw"></span><b>🌀 瘋狂模式</b><small>環島富翁專用：三骰狂奔、逆行倒退、雙重骰再擲、撞人搶錢，每 75 秒一波「回聲浪潮」隨機事件</small></label>
         <div class="row-btns gate-btns">
           <button class="btn ghost" data-gate="2">← 換角色</button>
           <button class="btn ghost" id="gateRules">📜 遊戲規則</button>
@@ -671,6 +695,7 @@ em.you{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-r
           <div class="mp-code"><span>房間代碼</span><b id="mpCodeShow">-----</b><button class="btn ghost sm" id="mpCopy">📋 複製邀請連結</button></div>
           <div class="mp-slots" id="mpSlots"></div>
           <div class="mp-ai" id="mpAi"></div>
+          <div id="mpCrazy"></div>
           <p class="gate-note mp-status" id="mpStatus"></p>
         </div>
         <div class="row-btns gate-btns">
@@ -873,10 +898,11 @@ em.you{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-r
 
   <!-- 環島富翁 -->
   <div id="boardHud" hidden>
-    <div class="glass bh-top" id="bTop"><span class="bt">🎲 環島富翁</span><span id="bTimer">10:00</span><button class="btn ghost sm" id="bSpeed">▶ 1×</button><button class="btn ghost sm" id="bQuit">離開對局</button></div>
+    <div class="glass bh-top" id="bTop"><span class="bt">🎲 環島富翁</span><span id="bTimer">10:00</span><span id="bCrazy" hidden></span><button class="btn ghost sm" id="bSpeed">▶ 1×</button><button class="btn ghost sm" id="bQuit">離開對局</button></div>
     <div class="glass bh-players" id="bPlayers"></div>
     <div class="glass bh-act"><div id="bMsg"></div><div id="bBtns"></div><div id="bClock" hidden></div></div>
-    <div id="bDice" hidden><span>⚀</span><span>⚀</span></div>
+    <div id="bDice" hidden><span>⚀</span><span>⚀</span><span hidden>⚀</span></div>
+    <div id="crazyBanner" hidden><i></i><b></b><span></span></div>
   </div>
   <div class="modal" id="boardModal" role="dialog" aria-modal="true">
     <div class="mbox glass">
@@ -884,6 +910,7 @@ em.you{font-style:normal;font-size:10px;font-weight:900;padding:1px 6px;border-r
       <h2>🎲 環島富翁</h2>
       <p>選一位市民當你的棋子，和兩位 AI 市民沿著浮島的內、中、外三圈道路對戰 10 分鐘。擲骰前進、買下地產、蓋小樓收租，時間到時總資產最高的人獲勝。每停一格都會跳出資訊視窗讓你決定動作，最後得到的富翁積分可以換成城市建設資源。</p>
       <div class="char-grid" id="charGrid"></div>
+      <label class="crazy-tog"><input type="checkbox"><span class="sw"></span><b>🌀 瘋狂模式</b><small>環島富翁專用：三骰狂奔、逆行倒退、雙重骰再擲、撞人搶錢，每 75 秒一波「回聲浪潮」隨機事件</small></label>
       <ul style="margin:0;padding-left:20px;line-height:1.8;color:#d6efe7;font-size:13px">
         <li>三圈共 97 格棋盤：繞完內環走橋進中環，再進外環，最後搭「超迴路列車」回起點。16 個區域共 64 塊地，越外圈地價越高。</li><li>經過起點領 ◈500、中環驛站 ◈150、外環港 ◈200；起始資金 ◈2500。</li><li>10 分鐘還沒到就按「離開對局」提前結算，富翁積分會扣 30%。</li><li>🏦 資產：擲骰前可以抵押地產，立刻拿到價值一半的現金；抵押中的地不收租、不能升級，贖回要多付 10%。現金變負數時會先自動抵押，抵押完還不夠才破產。</li><li>🤝 交易：每回合可以和 AI 成交一筆，向 AI 收購或把地賣給 AI。AI 也可能主動開價買你的地。</li><li>🤖 AI 個性：🛡️ 保守（留現金、要價高）、⚖️ 平衡、🔥 激進（見地就買、缺錢就抵押、最好談）。</li>
         <li>集滿同一區 4 塊地租金加倍；自己的地可升級三次，租金最高 11 倍。</li>
@@ -2954,7 +2981,13 @@ const PERS = {
   agg: { name:'激進', icon:'🔥', desc:'見地就買、狂蓋房子，缺錢就抵押', buyKeep:0, buyP:1, upKeep:40, upP:.95, sellMul:1.2, buyout:.6, bid:1.2, keep:0, propose:.3, redeem:1500 }
 };
 const PCOL = ['#ffcf6e','#62dcff','#ff8fa3','#62e6a4','#c9a6ff'], PHEX = [0xffcf6e,0x62dcff,0xff8fa3,0x62e6a4,0xc9a6ff];
-const MP_MAX = 5, MP_DEC = 30;
+const MP_MAX = 5, MP_DEC = 30, WAVE_SEC = 75;
+// 瘋狂模式開關（存在本機，選模式畫面、富翁選角視窗、多人房間共用）
+const Crazy = {
+  on: (()=>{ try { return localStorage.getItem('lumina_crazy') === '1'; } catch(e){ return false; } })(),
+  set(v){ this.on = !!v; try { localStorage.setItem('lumina_crazy', this.on ? '1' : '0'); } catch(e){} this.sync(); },
+  sync(){ document.querySelectorAll('.crazy-tog input').forEach(i=>{ i.checked = this.on; }); document.querySelectorAll('.crazy-tog').forEach(l=>l.classList.toggle('on', this.on)); }
+};
 const DICE = ['⚀','⚁','⚂','⚃','⚄','⚅'];
 const CHANCE = [
   { t:'伊甸發放市民紅利', good:true, run:p=>money(p,200) },
@@ -3025,7 +3058,7 @@ const Board = {
     if (Story.cur && !Story.collapsed) Story.collapse(true);
     this.cleanup();
     this.active = true; this.time = BOARD_SEC; this.turn = 0; this.log = []; this.finishing = false; this.mv = null; this.wait = 0; this.after = null;
-    this.mp = spec ? spec.mp : null; this.meIdx = spec ? spec.me : 0; this.pend = null; this.seq = 0; this.gClock = 0; this._clk = ''; this.quitArm = 0; $('#bQuit').textContent = this.mp === 'guest' ? '離開房間' : '離開對局';
+    this.mp = spec ? spec.mp : null; this.meIdx = spec ? spec.me : 0; this.crazy = spec ? !!spec.crazy : Crazy.on; this.waveT = WAVE_SEC; this.boom = 0; $('#bCrazy').hidden = !this.crazy; $('#crazyBanner').hidden = true; this.pend = null; this.seq = 0; this.gClock = 0; this._clk = ''; this.quitArm = 0; $('#bQuit').textContent = this.mp === 'guest' ? '離開房間' : '離開對局';
     $('#bSpeed').hidden = this.mp === 'guest'; if (this.mp !== 'guest'){ try { const v = +localStorage.getItem('lumina_board_spd'); this.spd = v >= 0 && v < 4 ? v : 0; } catch(e){} }
     document.getElementById('app').classList.add('board-on'); $('#boardHud').hidden = false;
     citizens.forEach(c=>c.root.visible = false); selRing.visible = false; selCitizen = null; ctrl.track = null; ctrl.auto = false; syncAutoBtn();
@@ -3073,6 +3106,7 @@ const Board = {
         actions:[{ label:'🎲 開始對局！', cls:'warm', fn:()=>{ if (this.cur() && this.cur().human && this.phase==='roll') this.rollBtns(); } }] }); }, 600);
     const ai = this.players.filter(p=>p.pers).map(p=>`${p.name}${PERS[p.pers].icon}${PERS[p.pers].name}`).join('、');
     Sfx.choice();
+    if (this.crazy) setTimeout(()=>this.banner('🌀','瘋狂模式開啟！','三骰狂奔・逆行倒退・雙重骰再擲・撞人搶錢・每 75 秒一波回聲浪潮'), 400);
     if (this.mp){ this.say(`👥 多人對局開始！共 ${this.players.length} 位玩家${ai ? `，AI 補位：${ai}` : ''}。`); this.say(`⏱️ 每次輪到你時有 ${MP_DEC} 秒可以決定，超過時間系統會自動幫你選擇。限時 10 分鐘，總資產最高者獲勝。`);
       if (this.mp === 'guest'){ this.renderPlayers(); this.gWait(); return; } this.beginTurn(); return; }
     this.say(`🤖 對手個性：${ai}。`); this.say(`🎲 對局開始！你扮演 ${CIT[type].icon} ${CIT[type].name}（${PERK[type]}）。棋盤共三圈 ${BN} 格：繞完內環走橋到中環、外環，再搭超迴路列車回起點。限時 10 分鐘，總資產最高者獲勝。`);
@@ -3098,7 +3132,7 @@ const Board = {
   isMe(p){ return !!p && p.idx === this.meIdx && p.human; },
   net(d){ if (this.mp === 'host') Net.all(d); },
   dirty(){ if (this.mp !== 'host' || this._dt) return; this._dt = setTimeout(()=>{ this._dt = 0; if (this.active && this.mp === 'host') Net.all({ t:'snap', s:this.snap() }); }, 80); },
-  snap(){ return { time:Math.ceil(this.time), turn:this.turn, spd:this.spd, fin:this.finishing ? 1 : 0, log:this.log.slice(),
+  snap(){ return { time:Math.ceil(this.time), turn:this.turn, spd:this.spd, wv:Math.ceil(this.waveT), bm:Math.ceil(this.boom), fin:this.finishing ? 1 : 0, log:this.log.slice(),
     pl:this.players.map(p=>[p.money, p.pos, p.out ? 1 : 0, p.skip, p.name, p.human ? 1 : 0]),
     tl:this.tiles.map(t=>t.owner ? [t.owner.idx, t.lvl, t.mort ? 1 : 0] : 0),
     orbs:(this.orbs||[]).map(o=>[o.i, o.kind === 'chance' ? 1 : 0]) }; },
@@ -3130,7 +3164,8 @@ const Board = {
     if (d.t === 'mv'){ const p = this.players[d.w]; if (!p || !Array.isArray(d.path) || !d.path.length) return;
       if (this.mv){ const m = this.mv, last = m.path[m.path.length-1]; if (last != null) this.place(m.p, last); this.mv = null; }
       this.mv = { p, path:d.path.slice(), q:0, from:p.pos, back:!!d.back, mirror:true }; return; }
-    if (d.t === 'dice') return this.gDice(d.a, d.b, d.sk);
+    if (d.t === 'dice') return this.gDice(d.a, d.b, d.sk, +d.c || 0);
+    if (d.t === 'wave'){ const w = d.w || []; this.banner(w[0], w[1], w[2]); flash = .4; Sfx.thunder(0); return; }
     if (d.t === 'btns'){ this.gDl = 0; this.gClock = d.list.length ? MP_DEC : 0;
       if (!d.list.length) return this.gWait();
       Sfx.choice(); this.drawBtns(d.list.map((b,i)=>({ label:b.label, cls:b.cls, disabled:b.disabled, fn:()=>Net.send({ t:'act', seq:d.seq, k:'b', i }) }))); return; }
@@ -3143,7 +3178,7 @@ const Board = {
   },
   applySnap(s){
     const turnChanged = s.turn !== this.turn;
-    this.time = s.time; this.turn = s.turn; this.spd = s.spd; this.finishing = !!s.fin;
+    this.time = s.time; this.turn = s.turn; this.spd = s.spd; this.waveT = +s.wv || 0; this.boom = +s.bm || 0; this.finishing = !!s.fin;
     s.pl.forEach((a,k)=>{ const p = this.players[k]; if (!p) return; p.money = a[0]; p.skip = a[3]; p.name = a[4]; p.human = !!a[5];
       if (a[2] && !p.out){ p.out = true; p.P.root.visible = false; burst(p.P.root.position.clone().setY(2), 0xff4d5e, 60, 10, 1.2); }
       if (!(this.mv && this.mv.p === p) && p.pos !== a[1]) this.place(p, a[1]); });
@@ -3157,8 +3192,8 @@ const Board = {
     this.renderPlayers(); this.gWait();
     if (turnChanged && !this.mv && this.cur()){ this.focus(this.cur()); if (this.isMe(this.cur())) Sfx.choice(); }
   },
-  gDice(a, b, sk){ if (sk) return; const d = $('#bDice'); d.hidden = false; d.className = 'roll'; let n = 0;
-    const iv = setInterval(()=>{ d.children[0].textContent = pick(DICE); d.children[1].textContent = pick(DICE); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1] || '⚀'; d.children[1].textContent = DICE[b-1] || '⚀'; d.className = 'done'; Sfx.coin(); setTimeout(()=>{ d.hidden = true; }, 900); } }, 70/Math.max(1, this.rate())); },
+  gDice(a, b, sk, c){ if (sk) return; const d = $('#bDice'); d.hidden = false; d.className = 'roll'; d.children[2].hidden = !c; let n = 0;
+    const iv = setInterval(()=>{ [0,1,2].forEach(k=>d.children[k].textContent = pick(DICE)); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1] || '⚀'; d.children[1].textContent = DICE[b-1] || '⚀'; if (c) d.children[2].textContent = DICE[c-1] || '⚀'; d.className = 'done'; Sfx.coin(); setTimeout(()=>{ d.hidden = true; }, 900); } }, 70/Math.max(1, this.rate())); },
   later(sec, fn){ this.wait = sec; this.after = fn; },
   // 速度：AI 回合依設定加速，⏭️ 略過時 AI 幾乎瞬間完成；玩家自己的回合最多 2 倍速
   spd: (()=>{ try { const v = +localStorage.getItem('lumina_board_spd'); return v >= 0 && v < 4 ? v : 0; } catch(e){ return 0; } })(),
@@ -3191,8 +3226,9 @@ const Board = {
   },
   beginTurn(){
     if (this.checkEnd()) return;
+    if (this.crazy && this.waveT <= 0){ this.waveT = WAVE_SEC; this.wave(); }
     const p = this.cur(); this.renderPlayers(); this.focus(p); this.shuffleOrbs();
-    if (p.skip > 0){ p.skip--; this.say(`🌀 ${p.name} 受颱風影響，暫停一回合。`); this.btns([]); return this.later(1.2, ()=>this.nextTurn()); }
+    if (p.skip > 0){ p.again = false; p.skip--; this.say(`🌀 ${p.name} 受颱風影響，暫停一回合。`); this.btns([]); return this.later(1.2, ()=>this.nextTurn()); }
     this.traded = false;
     if (p.human){ this.phase = 'roll'; this.rollBtns(); this.say(this.mp ? `👉 輪到 <b>${p.name}</b>！` : `輪到你了！擲骰前可以先用「🏦 資產」抵押或贖回，或用「🤝 交易」買賣地產。`); }
     else { this.phase = 'ai'; this.btns([]); this.aiHouse(p); if (this.aiPropose(p)) return; this.say(`${CIT[p.type].icon} ${p.name} 正在擲骰……`); this.later(.9, ()=>this.roll()); }
@@ -3200,11 +3236,18 @@ const Board = {
   roll(){
     if (this.phase === 'moving') return; this.phase = 'moving'; this.btns([]);
     const a = 1+Math.floor(Math.random()*6), b = 1+Math.floor(Math.random()*6), d = $('#bDice');
-    const sp = this.rate(); this.net({ t:'dice', a, b, sk: sp >= 8 ? 1 : 0 });
-    if (sp >= 8){ const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); return this.moveBy(p, a+b); }
-    d.hidden = false; d.className = 'roll'; let n = 0;
-    const iv = setInterval(()=>{ d.children[0].textContent = pick(DICE); d.children[1].textContent = pick(DICE); Sfx.tone(rand(700,1100),.04,'square',.04); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1]; d.children[1].textContent = DICE[b-1]; d.className = 'done'; Sfx.coin();
-      const p = this.cur(); this.say(`${p.name} 擲出 <b>${a} + ${b} = ${a+b}</b>`); setTimeout(()=>{ d.hidden = true; }, 900); this.moveBy(p, a+b); } }, 70/sp);
+    let c = 0, back = false;
+    if (this.crazy){ const r = Math.random(); if (r < .18) c = 1+Math.floor(Math.random()*6); else if (r < .28) back = true; }
+    const tot = a + b + c, dbl = this.crazy && a === b && !back;
+    const sp = this.rate(); this.net({ t:'dice', a, b, c, sk: sp >= 8 ? 1 : 0 });
+    const go = ()=>{ const p = this.cur(); if (dbl) p.again = true;
+      this.say(`${p.name} 擲出 <b>${a} + ${b}${c ? ` + ${c}` : ''} = ${tot}</b>${c ? '・🎲 三骰狂奔！' : ''}${back ? '・↩️ 逆行！倒退走' : ''}${dbl ? '・🎉 雙重骰，這回合結束後再擲一次' : ''}`);
+      if (c || back || dbl){ flash = .25; Sfx.exp(); }
+      back ? this.moveBack(p, tot) : this.moveBy(p, tot); };
+    if (sp >= 8) return go();
+    d.hidden = false; d.className = 'roll'; d.children[2].hidden = !c; let n = 0;
+    const iv = setInterval(()=>{ [0,1,2].forEach(k=>d.children[k].textContent = pick(DICE)); Sfx.tone(rand(700,1100),.04,'square',.04); if (++n > 9){ clearInterval(iv); d.children[0].textContent = DICE[a-1]; d.children[1].textContent = DICE[b-1]; if (c) d.children[2].textContent = DICE[c-1]; d.className = 'done' + (back ? ' back' : ''); Sfx.coin();
+      setTimeout(()=>{ d.hidden = true; d.className = ''; }, 900); go(); } }, 70/sp);
   },
   moveBy(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos+k)%BN); this.mv = { p, path, q:0, from:p.pos }; this.phase = 'moving'; this.net({ t:'mv', w:p.idx, path }); },
   moveBack(p, steps){ const path = []; for (let k=1;k<=steps;k++) path.push((p.pos-k+BN*2)%BN); this.mv = { p, path, q:0, from:p.pos, back:true }; this.phase = 'moving'; this.net({ t:'mv', w:p.idx, path, back:1 }); },
@@ -3216,7 +3259,12 @@ const Board = {
     if (idx === 0){ const bonus = 500 + (p.type==='elder'?150:0); p.money += bonus; this.say(`🚀 ${p.name} 經過起點，領取 ◈${bonus}`); burst(this.tilePos(0).setY(2), PHEX[p.idx], 30, 7, .9); }
   },
   land(p){
-    const t = this.tiles[p.pos], def = t.def; this.renderPlayers();
+    const t = this.tiles[p.pos], def = t.def;
+    if (this.crazy && p.pos !== 0){ const hit = this.alive().filter(o=>o !== p && o.pos === p.pos);
+      if (hit.length){ let got = 0; hit.forEach(o=>{ const v = Math.min(150, Math.max(0, o.money)); o.money -= v; got += v; });
+        p.money += got; Sfx.coin(); flash = .3; burst(t.pos.clone().setY(2.5), PHEX[p.idx], 60, 10, 1.2);
+        this.say(`💥 ${p.name} 撞上 ${hit.map(o=>o.name).join('、')}，搶走 ◈${got}！`); } }
+    this.renderPlayers();
     if (p.human) return this.humanLand(p, t, def);
     if (def.k === 'prop'){
       if (!t.owner){
@@ -3324,7 +3372,7 @@ const Board = {
   },
   upCost(p,t){ return Math.round(t.def.price*.5*(p.type==='arch'?.75:1)); },
   monopoly(t){ return t.owner && this.tiles.filter(x=>x.def.d===t.def.d).every(x=>x.owner===t.owner); },
-  rent(t){ if (t.mort) return 0; let r = Math.round(t.def.price*.12) * [1,3,6,11][t.lvl]; if (t.lvl===0 && this.monopoly(t)) r *= 2; if (t.owner.type==='maker') r = Math.round(r*1.2); return r; },
+  rent(t){ if (t.mort) return 0; let r = Math.round(t.def.price*.12) * [1,3,6,11][t.lvl]; if (t.lvl===0 && this.monopoly(t)) r *= 2; if (t.owner.type==='maker') r = Math.round(r*1.2); if (this.boom > 0) r *= 2; return r; },
   buy(p,t){ p.money -= t.def.price; t.owner = p; t.lvl = 0; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(2), PHEX[p.idx], 40, 7, 1); this.say(`🏠 ${p.name} 買下 <b>${t.def.name}</b>${this.monopoly(t)?'，集滿整個'+DIST[t.def.d].name+'，租金加倍！':''}`); this.achLand(p); },
   upgrade(p,t){ const c = this.upCost(p,t); p.money -= c; t.lvl++; this.paintTile(t); Sfx.build(); burst(t.pos.clone().setY(3), PHEX[p.idx], 40, 7, 1); this.say(`⬆️ ${p.name} 把 <b>${t.def.name}</b> 升到 Lv.${t.lvl}（租金 ◈${this.rent(t)}）`); if (this.isMe(p) && t.lvl >= 3) Ach.unlock('landmark'); },
   paintTile(t){
@@ -3349,6 +3397,7 @@ const Board = {
   },
   nextTurn(){
     if (this.checkEnd()) return;
+    const cp = this.cur(); if (this.crazy && cp && cp.again && !cp.out){ cp.again = false; this.say(`🎉 雙重骰！<b>${cp.name}</b> 再擲一次`); return this.beginTurn(); }
     let n = this.turn; do { n = (n+1) % this.players.length; } while (this.players[n].out);
     this.turn = n; this.beginTurn();
   },
@@ -3423,6 +3472,25 @@ const Board = {
       const price = Math.round(this.value(t) * (P0.bid + (w >= .5 ? .25 : 0)));
       if (o.money - price >= P0.keep && (w > 0 || o.pers === 'agg') && (!best || price > best.price)) best = { o, price }; }); return best; },
   tradeResult(ok, txt){ this.card({ col: ok ? '#62e6a4' : '#ff8a94', eyebrow:'🤝 交易結果', icon: ok ? '✅' : '🙅', title: ok ? '成交！' : '對方拒絕', sub:'', html:`<div class="tc-chance ${ok?'good':'bad'}">${txt}</div>`, actions:[{ label:'返回', cls:'warm', fn:()=>this.rollBtns() }] }); },
+  // ---- 瘋狂模式：回聲浪潮 ----
+  wave(){
+    const al = this.alive(); if (al.length < 2) return;
+    const W = [
+      ()=>{ const s = [...al].sort((a,b)=>b.money-a.money), r = s[0], po = s[s.length-1]; const v = Math.round(Math.max(0, r.money)*.15); if (r === po || v < 50) return null; r.money -= v; po.money += v; return ['💸','均富浪潮',`最有錢的 ${r.name} 被迫分 ◈${v} 給 ${po.name}`]; },
+      ()=>{ const own = al.filter(p=>this.tiles.some(t=>t.owner===p && !t.mort)); if (own.length < 2) return null; const [x, y] = own.sort(()=>Math.random()-.5);
+        const tx = pick(this.tiles.filter(t=>t.owner===x && !t.mort)), ty = pick(this.tiles.filter(t=>t.owner===y && !t.mort)); tx.owner = y; ty.owner = x; this.paintTile(tx); this.paintTile(ty);
+        burst(tx.pos.clone().setY(2), PHEX[y.idx], 40, 8, 1); burst(ty.pos.clone().setY(2), PHEX[x.idx], 40, 8, 1);
+        return ['🌀','地產大風吹',`${x.name} 的 ${tx.def.name} 和 ${y.name} 的 ${ty.def.name} 互換了！`]; },
+      ()=>{ this.boom = 60; return ['🔥','地價狂飆','接下來 60 秒，所有租金 ×2！']; },
+      ()=>{ al.forEach(p=>{ this.place(p, 1 + Math.floor(Math.random()*(BN-1))); burst(p.P.root.position.clone().setY(2), PHEX[p.idx], 30, 7, .9); }); return ['🌌','時空傳送','所有人被回聲捲走，傳送到隨機格子！']; },
+      ()=>{ al.forEach(p=>p.money += 300); return ['🎁','天降橫財','伊甸發紅包：每人 +◈300']; },
+      ()=>{ const t = pick(this.tiles.filter(t=>t.owner && t.lvl > 0)); if (!t) return null; t.lvl--; this.paintTile(t); burst(t.pos.clone().setY(3), 0xff6b4a, 60, 10, 1.2); return ['☄️','流星雨',`流星擊中 ${t.def.name}，降回 Lv.${t.lvl}`]; }
+    ];
+    let r = null, n = 0; while (!r && n++ < 12) r = pick(W)(); if (!r) return;
+    this.banner(r[0], r[1], r[2]); flash = .4; Sfx.thunder(0); this.say(`${r[0]} 回聲浪潮・<b>${r[1]}</b>：${r[2]}`); this.net({ t:'wave', w:r }); this.renderPlayers();
+  },
+  banner(ic, ti, tx){ const e = $('#crazyBanner'); e.children[0].textContent = ic || '🌀'; e.children[1].textContent = ti || ''; e.children[2].textContent = tx || '';
+    e.hidden = false; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); clearTimeout(this._bn); this._bn = setTimeout(()=>{ e.hidden = true; }, 3600); },
   checkEnd(){
     if (!this.active || this.finishing) return true;
     if (this.time <= 0 || !this.players.some(p=>p.human && !p.out) || this.alive().length <= 1){ this.finishing = true; this.btns([]); this.later(.8, ()=>this.results()); return true; }
@@ -3465,7 +3533,7 @@ const Board = {
     this.tiles = []; this.players = []; this.mv = null; this.orbs = [];
   },
   exit(){
-    this.claim(); this.active = false; this.cleanup(); closeModal('boardEnd'); closeModal('tileModal'); this.mp = null; this.pend = null; this.meIdx = 0; $('#bSpeed').hidden = false; $('#bClock').hidden = true; $('#btnBoardAgain').textContent = '🔁 再玩一局'; $('#btnBoardBack').textContent = '🏙️ 回到城市';
+    this.claim(); this.active = false; this.cleanup(); closeModal('boardEnd'); closeModal('tileModal'); this.mp = null; this.pend = null; this.meIdx = 0; $('#bSpeed').hidden = false; $('#bClock').hidden = true; $('#bCrazy').hidden = true; $('#crazyBanner').hidden = true; this.crazy = false; this.boom = 0; $('#btnBoardAgain').textContent = '🔁 再玩一局'; $('#btnBoardBack').textContent = '🏙️ 回到城市';
     document.getElementById('app').classList.remove('board-on'); $('#boardHud').hidden = true; $('#bDice').hidden = true;
     citizens.forEach(c=>c.root.visible = true); resetView(); updateHUD(true); syncPill();
   },
@@ -3479,6 +3547,8 @@ const Board = {
     if (this.mp === 'host'){
       if (this.pend && !this.finishing){ if (!this.pend.dl) this.pend.dl = Date.now() + this.pend.t*1000; this.pend.t = (this.pend.dl - Date.now())/1000; if (this.pend.p){ const w = $('#bWait'); if (w) w.textContent = `⏳ 等待 ${this.pend.p.name} 決定…（${Math.max(0, Math.ceil(this.pend.t))} 秒）`; } if (this.pend.t <= 0) this.autoPick(); }
       this._snapT = (this._snapT || 0) + dt; if (this._snapT > 1){ this._snapT = 0; this.dirty(); } }
+    if (this.crazy){ if (!guest && !this.finishing && !paused){ this.waveT -= dt; if (this.boom > 0) this.boom = Math.max(0, this.boom - dt); }
+      const ct = `🌀 浪潮 ${mmss(Math.max(0, this.waveT))}${this.boom > 0 ? `・🔥 租金×2 ${Math.ceil(this.boom)}s` : ''}`; if (ct !== this._ct){ this._ct = ct; $('#bCrazy').textContent = ct; $('#bCrazy').classList.toggle('boom', this.boom > 0); } }
     if (guest && this.gClock > 0){ if (!this.gDl) this.gDl = Date.now() + this.gClock*1000; this.gClock = (this.gDl - Date.now())/1000; } else this.gDl = 0;
     const clk = this.finishing ? -1 : this.mp === 'host' ? (this.pend && !this.pend.p ? this.pend.t : -1) : guest ? (this.gClock > 0 ? this.gClock : -1) : -1;
     const ck = clk > 0 ? '⏳ ' + Math.ceil(clk) + ' 秒' : '';
@@ -3619,7 +3689,7 @@ const Net = {
     else if (r) toast(`🚪 ${r.name} 離開了房間`);
     this.sendRoster(); if ($('#gateModal').classList.contains('open')) Gate.renderLobby();
   },
-  sendRoster(){ if (this.role !== 'host') return; this.all({ t:'roster', list:this.roster.map(r=>({ id:r.id, name:r.name, char:r.char, host:r.host ? 1 : 0 })), ai:this.ai, code:this.code, game:this.inGame ? 1 : 0 }); },
+  sendRoster(){ if (this.role !== 'host') return; this.all({ t:'roster', list:this.roster.map(r=>({ id:r.id, name:r.name, char:r.char, host:r.host ? 1 : 0 })), ai:this.ai, code:this.code, game:this.inGame ? 1 : 0, crazy:Crazy.on ? 1 : 0 }); },
   all(d){ Object.values(this.links).forEach(L=>L.send(d)); },
   to(id, d){ const L = this.links[id]; if (L) L.send(d); },
   // ---- 加入者 ----
@@ -3641,7 +3711,7 @@ const Net = {
   gData(d){
     if (!d || typeof d !== 'object') return;
     if (d.t === 'welcome'){ this.id = d.id; this.code = d.code || this.code; Sfx.choice(); Gate.renderLobby(); return; }
-    if (d.t === 'roster'){ this.roster = Array.isArray(d.list) ? d.list.slice(0, MP_MAX) : []; this.ai = +d.ai || 0; if ($('#gateModal').classList.contains('open')) Gate.renderLobby(); return; }
+    if (d.t === 'roster'){ this.roster = Array.isArray(d.list) ? d.list.slice(0, MP_MAX) : []; this.ai = +d.ai || 0; this.crazy = !!d.crazy; if ($('#gateModal').classList.contains('open')) Gate.renderLobby(); return; }
     if (d.t === 'start'){ if (!d.spec || !Array.isArray(d.spec.players)) return; return Gate.mpLaunch(d.spec, 'guest'); }
     if (d.t === 'lobby'){ if (Board.active) toast('👥 房主回到房間了，按「回到房間」就能一起再玩一局','gold'); else if ($('#gateModal').classList.contains('open')) Gate.renderLobby(); return; }
     if (d.t === 'close'){ this.gLost('🏠 房主已解散房間'); return; }
@@ -3780,6 +3850,9 @@ const Gate = {
     $('#mpAi').innerHTML = Net.role === 'host'
       ? `<span>🤖 AI 補位</span><button class="btn ghost sm" data-ai="-1" ${ai<=0?'disabled':''}>－</button><b>${ai}</b><button class="btn ghost sm" data-ai="1" ${tot>=MP_MAX?'disabled':''}>＋</button><small>目前 ${tot} / ${MP_MAX} 人</small>`
       : `<span>🤖 AI 補位 <b>${ai}</b> 位（由房主設定）</span><small>目前 ${tot} / ${MP_MAX} 人</small>`;
+    $('#mpCrazy').innerHTML = Net.role === 'host'
+      ? `<label class="crazy-tog ${Crazy.on?'on':''}"><input type="checkbox" ${Crazy.on?'checked':''}><span class="sw"></span><b>🌀 瘋狂模式</b><small>混亂骰子・撞人搶錢・每 75 秒回聲浪潮</small></label>`
+      : `<div class="crazy-tog ro ${Net.crazy?'on':''}"><b>🌀 瘋狂模式：${Net.crazy ? '開啟' : '關閉'}</b><small>由房主設定</small></div>`;
     $('#mpStart').disabled = tot < 2;
     if (Net.role === 'host') this.mpStatus(tot < 2 ? '至少要 2 位玩家（真人或 AI）才能開始。' : hum.length >= MP_MAX ? `房間已滿 ${MP_MAX} 人，可以開始對局了！` : `把代碼 <b>${Net.code}</b> 或邀請連結傳給朋友。房間最多 ${MP_MAX} 人，滿了之後其他人會無法加入。`);
     else this.mpStatus('✅ 已加入房間，等待房主開始對局…');
@@ -3800,14 +3873,14 @@ const Gate = {
     const players = hum.map(r=>({ type:r.char, human:1, peer: r.host ? null : r.id, name:`${r.name}・${ROLE[r.char]}` }));
     for (let k=0;k<Net.ai;k++){ const t = pool[k] || pick(CIT_ORDER); players.push({ type:t, human:0, peer:null, pers:pers[k%3], name:'AI・' + ROLE[t] }); }
     Net.inGame = true; Sfx.choice();
-    players.forEach((p,k)=>{ if (p.peer) Net.to(p.peer, { t:'start', spec:{ me:k, players:players.map(q=>({ type:q.type, human:q.human, pers:q.pers || null, name:q.name, peer: q.peer ? 1 : null })) } }); });
-    this.mpLaunch({ me:0, players }, 'host');
+    const cz = Crazy.on; players.forEach((p,k)=>{ if (p.peer) Net.to(p.peer, { t:'start', spec:{ me:k, crazy:cz, players:players.map(q=>({ type:q.type, human:q.human, pers:q.pers || null, name:q.name, peer: q.peer ? 1 : null })) } }); });
+    this.mpLaunch({ me:0, players, crazy:cz }, 'host');
   },
   mpLaunch(spec, role){
     if (Board.active){ Board.claim(); Board.mp = null; Board.exit(); }
     closeModal('boardEnd'); this.close();
     if (readSave()){ loadGame(); S.leaderName = this.prof.name || S.leaderName || ''; } else $('#btnStart').click();
-    setTimeout(()=>{ if (Tutorial.active) Tutorial.finish(false); closeModal('tileModal'); Board.start(spec.players[spec.me].type, { mp:role, me:spec.me, players:spec.players }); if (role === 'host') Board.dirty(); }, 120);
+    setTimeout(()=>{ if (Tutorial.active) Tutorial.finish(false); closeModal('tileModal'); Board.start(spec.players[spec.me].type, { mp:role, me:spec.me, players:spec.players, crazy:!!spec.crazy }); if (role === 'host') Board.dirty(); }, 120);
   },
   apply(){ // 新城市開局時套用角色特長
     if (!S) return; S.leader = this.prof.char; S.leaderName = this.prof.name || '';
@@ -3833,6 +3906,10 @@ $('#gateChars').addEventListener('click', e=>{ const b = e.target.closest('[data
 document.querySelectorAll('#gateModal [data-gate]').forEach(b=>b.addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); Gate.go(+b.dataset.gate); }));
 $('#gateModes').addEventListener('click', e=>{ const b = e.target.closest('[data-mode]'); if (b) Gate.mode(b.dataset.mode); });
 $('#gateRules').addEventListener('click', ()=>{ Sfx.init(); Sfx.click(); openModal('rulesModal'); });
+document.addEventListener('change', e=>{ const i = e.target; if (!i.closest || !i.closest('.crazy-tog') || i.type !== 'checkbox') return; Sfx.init(); Sfx.click(); Crazy.set(i.checked);
+  toast(Crazy.on ? '🌀 瘋狂模式開啟：環島富翁會出現三骰、逆行、撞人搶錢和回聲浪潮！' : '瘋狂模式已關閉，回到一般規則', Crazy.on ? 'gold' : '');
+  if (Net.role === 'host'){ Net.sendRoster(); } });
+Crazy.sync();
 $('#mpCreate').addEventListener('click', ()=>Gate.mpCreate());
 $('#mpJoin').addEventListener('click', ()=>Gate.mpJoin());
 $('#mpCode').addEventListener('keydown', e=>{ if (e.key === 'Enter'){ e.preventDefault(); Gate.mpJoin(); } });
